@@ -12,8 +12,6 @@ const REPOS = [
   { name: "superfloat", what: "The formats and the accelerator" },
   { name: "superfloat.python", what: "Python DSL and kernels" },
   { name: "superfloat.llvm", what: "Compiler" },
-  { name: "superfloat.cuda", what: "CUDA and C kernels" },
-  { name: "superfloat.arduino", what: "Integer-only inference on the Arduino UNO Q" },
 ];
 
 // The same rounds as the home page's raise section and the investors page.
