@@ -13,23 +13,33 @@ const FormatExplorer = lazyWhenNear("#technology", () => import("../components/F
 const ComputeArray = lazyWhenNear("#architecture", () => import("../components/ComputeArray"));
 const FormatRace = lazyWhenNear("#architecture", () => import("../components/format-race/FormatRace"));
 
-// Raise by stage, from the Atreides 2 nm readiness and budget plan (October 2026).
+// The raise, from "Superfloat for Investors" (December 2026).
 const RAISE_NOW = [
   {
-    when: "DEC 2026", title: "Pre-seed", amount: "$30K", href: "https://pages.razorpay.com/pl_T8IamVwSHWOIHB/view",
-    detail: "The first SF16 chip, on ChipFoundry's CI2612 shuttle. Tape-out 7 December 2026, parts back May 2027.",
+    when: "JUL 2024 TO DEC 2026", title: "Bootstrapped", badge: "DONE", label: "SPENT BY THE FOUNDERS", amount: "≈ $20K",
+    detail: "The first three Atreides test chips taped out on 7 December 2026 on a 130 nm multi-project shuttle. Parts back May 2027.",
     breakdown: [
-      { amount: "$14,950", what: "ChipFoundry tape-out: fabrication, 100 packaged chips, 10 on M.2 cards, an evaluation board" },
-      { amount: "≈ $15K", what: "Test boards and bring-up, import duties and taxes, shipping" },
+      { amount: "$15K", what: "Tape-out of the first three test chips" },
+      { amount: "$5K", what: "Cloud compute and team, over the past year" },
     ],
-    structure: "Raised as one amount. Paid to ChipFoundry in three steps: $500 to reserve, half the balance 60 days before the 7 December deadline, the rest 14 days before.",
   },
-  { when: "IN PARALLEL", title: "Seed", amount: "$500K", href: "https://pages.razorpay.com/pl_TpMV9qTtS8x3pR/view", detail: "Batched SF prototypes, run alongside the initial prototype." },
+  {
+    when: "DECEMBER 2026", title: "Seed", badge: "RAISING NOW", label: "RAISING", amount: "$5M",
+    detail: "At a $25M pre-money valuation, $30M post-money. Takes Atreides from its first taped-out chips to measured 14 nm silicon, with a respin reserve.",
+    breakdown: [
+      { amount: "$3.2M", what: "14 nm MPW silicon: the first shuttle plus a respin reserve, dozens of dies for bring-up" },
+      { amount: "$1.2M", what: "Design-service NRE: PDK access, 14 nm sign-off and tape-out handling" },
+      { amount: "$300K", what: "Packaging and bring-up: packages, boards and lab measurement" },
+      { amount: "$300K", what: "Team and engineering: a lean core team to tape-out and lab validation" },
+    ],
+    cta: true,
+  },
 ];
 const RAISE_LATER = [
-  { when: "2027", title: "2 nm test chip", label: "ESTIMATE", amount: "$1.2M to $4.4M", detail: "A 10 mm² TSMC N2 shuttle chip with one 128 × 128 matrix unit in each format. Tape-out March 2027, bring-up by mid-year." },
-  { when: "Q4 2027", title: "Production tape-out", label: "ESTIMATE", amount: "$23M to $59M", detail: "The 800 mm² die on its own N2 mask set, with HBM3E and I/O IP, design-service, test program and probe cards." },
-  { when: "2028", title: "Year-1 production", label: "PLAN", amount: "$106M to $176M", detail: "1,000 N2 wafers, about 40,000 chips at $3,550 each, first parts mid-year. $142M at plan." },
+  { when: "H1 2027", title: "14 nm MPW chip", label: "TARGET", detail: "The SF16 matrix unit, SRAM and clock, taped out on a 14 nm multi-project wafer." },
+  { when: "H2 2027", title: "Bring-up", label: "TARGET", detail: "Dies back and measured against the models: first silicon for defence and trading pilots." },
+  { when: "2028 ONWARDS", title: "Production", label: "PLAN", detail: "The production die for defence, trading and vehicle customers." },
+  { when: "TO FOLLOW", title: "2 nm", label: "PLAN", detail: "The next node after 14 nm, for 2028." },
 ];
 
 export default function Home() {
@@ -71,30 +81,29 @@ export default function Home() {
       </section>
       <section id="raise" className="sf-section sf-container raise-section">
         <div className="section-label" data-reveal="">THE RAISE</div>
-        <div className="section-heading" data-reveal="1"><h2>From 130 nm to 2 nm,<br /><em>one stage at a time.</em></h2><p>Each stage puts the format in silicon that the next stage builds on. We raise for the stage in front of us.</p></div>
+        <div className="section-heading" data-reveal="1"><h2>From 130 nm to 2 nm,<br /><em>one stage at a time.</em></h2><p>Each stage puts the format in silicon that the next stage builds on. We paid for the first chips ourselves; the seed takes them to 14 nm.</p></div>
         <ol className="raise-now">
           {RAISE_NOW.map((stage, i) => (
-            <li key={stage.title} className="raise-stage is-now" data-reveal={String(i + 1)}>
-              <div className="raise-stage__top"><span className="raise-stage__when">{stage.when}</span><span className="raise-stage__badge">RAISING NOW</span></div>
+            <li key={stage.title} className={`raise-stage is-now ${stage.cta ? "" : "is-done"}`} data-reveal={String(i + 1)}>
+              <div className="raise-stage__top"><span className="raise-stage__when">{stage.when}</span><span className="raise-stage__badge">{stage.badge}</span></div>
               <h3>{stage.title}</h3>
-              <span className="raise-stage__label">RAISING</span>
+              <span className="raise-stage__label">{stage.label}</span>
               <strong className="raise-stage__amount">{stage.amount}</strong>
               <p>{stage.detail}</p>
               {stage.breakdown && (
                 <dl className="raise-breakdown">
-                  {stage.breakdown.map((item) => <div key={item.amount}><dt>{item.amount}</dt><dd>{item.what}</dd></div>)}
+                  {stage.breakdown.map((item) => <div key={item.what}><dt>{item.amount}</dt><dd>{item.what}</dd></div>)}
                 </dl>
               )}
-              {stage.structure && <p className="raise-structure">{stage.structure}</p>}
-              <div className="raise-stage__cta"><a className="sf-button primary" href={stage.href} target="_blank" rel="noopener noreferrer">Back the {stage.title.toLowerCase()} round <span>↗</span></a><span>CHECKOUT BY RAZORPAY</span></div>
+              {stage.cta && <div className="raise-stage__cta"><Link className="sf-button primary" to="/investors">Talk to us about the seed <span>↗</span></Link></div>}
             </li>
           ))}
         </ol>
         <div className="raise-gate" data-reveal="1">
-          <Link to="/investors" className="raise-gate__icon" aria-label="Investors: the rounds after seed">
+          <Link to="/investors" className="raise-gate__icon" aria-label="Investors: the roadmap after seed">
             <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="14" width="5" height="9" rx="1.5" /><rect x="10.5" y="9" width="5" height="14" rx="1.5" /><rect x="18" y="3" width="5" height="20" rx="1.5" /></svg>
           </Link>
-          <Link to="/investors" className="raise-gate__label">INVESTORS · THE ROUNDS AHEAD <span>↗</span></Link>
+          <Link to="/investors" className="raise-gate__label">INVESTORS · THE ROADMAP <span>↗</span></Link>
         </div>
         <div className="raise-carousel" data-reveal="2">
           <ul className="raise-track">
@@ -103,7 +112,6 @@ export default function Home() {
                 <div className="raise-stage__top"><span className="raise-stage__when">{stage.when}</span></div>
                 <h3>{stage.title}</h3>
                 <span className="raise-stage__label">{stage.label}</span>
-                <strong className="raise-stage__amount">{stage.amount}</strong>
                 <p>{stage.detail}</p>
               </li>
             ))}

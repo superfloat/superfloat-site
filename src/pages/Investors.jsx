@@ -5,16 +5,18 @@ import "./Home.css";
 const CONTACT = "alosh@superfloat.si";
 
 const SHARED = [
-  { title: "Readiness and budget plan", detail: "The N2 test chip, the 800 mm² production die, year-1 unit costs and the volume plan to 2032." },
-  { title: "Sign-off evidence", detail: "The three 130 nm chips: DRC, LVS and antenna reports, timing across nine corners, post-layout power." },
-  { title: "Measured 2 nm results", detail: "Processing elements on the GT2N predictive PDK: compute per watt, per mm², energy per MAC, top clock." },
-  { title: "Partner plan", detail: "Foundry access, N2 sign-off, HBM3E and I/O IP, packaging and test, and who we are talking to." },
+  { title: "Investor deck", detail: "Superfloat for Investors, December 2026: the markets, the stack, the team and the seed round." },
+  { title: "Sign-off evidence", detail: "The three 130 nm test chips: DRC, LVS and antenna reports, timing across nine corners, post-layout power." },
+  { title: "2 nm results", detail: "Gate-level SF8 against FP8 and MXFP8 on a predictive 2 nm process: energy per multiply-add, area and clock." },
+  { title: "14 nm plan", detail: "The MPW shuttle, design-service NRE, packaging and bring-up budget, and the route to 2 nm." },
 ];
 
+// The seed and the roadmap after it, from "Superfloat for Investors" (December 2026).
 const ROUNDS = [
-  { when: "2027", title: "2 nm test chip", amount: "$1.2M to $4.4M", detail: "10 mm² N2 shuttle chip, one 128 × 128 matrix unit in each format." },
-  { when: "Q4 2027", title: "Production tape-out", amount: "$23M to $59M", detail: "800 mm² die on its own N2 mask set, with IP, design-service and test." },
-  { when: "2028", title: "Year-1 production", amount: "$106M to $176M", detail: "1,000 N2 wafers, about 40,000 chips." },
+  { when: "DECEMBER 2026", title: "Seed", label: "RAISING", amount: "$5M", now: true, detail: "At a $25M pre-money valuation, $30M post-money: 14 nm MPW silicon $3.2M, design-service NRE $1.2M, packaging and bring-up $300K, team and engineering $300K." },
+  { when: "H1 2027", title: "14 nm MPW chip", label: "TARGET", detail: "The SF16 matrix unit, SRAM and clock, taped out on a 14 nm multi-project wafer." },
+  { when: "H2 2027", title: "Bring-up", label: "TARGET", detail: "Dies back and measured against the models: first silicon for defence and trading pilots." },
+  { when: "2028 ONWARDS", title: "Production", label: "PLAN", detail: "The production die for defence, trading and vehicle customers, with 2 nm to follow." },
 ];
 
 const STEPS = [
@@ -26,7 +28,7 @@ const STEPS = [
 
 const TICKETS = ["Under $25K", "$25K to $100K", "$100K to $500K", "$500K to $2M", "Over $2M"];
 const TYPES = ["Angel", "Venture fund", "Family office", "Corporate or strategic", "Foundry, design-service or IP partner", "Other"];
-const INTERESTS = ["2 nm test chip round", "Production tape-out round", "Strategic partnership"];
+const INTERESTS = ["Seed round", "Strategic partnership", "Pilot or design partner"];
 
 export default function Investors() {
   const [sent, setSent] = useState(false);
@@ -55,8 +57,8 @@ export default function Investors() {
     <div className="technical-home investors-page">
       <section className="sf-container investors-hero">
         <div className="section-label" data-reveal="">INVESTORS</div>
-        <h1 data-reveal="1">The road to <em>2 nm silicon.</em></h1>
-        <p className="investors-lede" data-reveal="2">Our pre-seed and seed rounds fund the first prototypes. The rounds after them pay for a TSMC N2 test chip and then the production die. We take those conversations one investor at a time, and share the data room and terms privately.</p>
+        <h1 data-reveal="1">Raising $5M to reach <em>first 14 nm silicon.</em></h1>
+        <p className="investors-lede" data-reveal="2">We paid for our first three test chips ourselves, and they taped out on 7 December 2026. The $5M seed, at a $25M pre-money valuation, takes Atreides to measured 14 nm silicon. We take those conversations one investor at a time, and share the data room and terms privately.</p>
         <a className="sf-button primary" href="#interest" data-reveal="3" onClick={(event) => { event.preventDefault(); scrollToSection("interest"); }}>Register your interest <span>↓</span></a>
       </section>
 
@@ -68,19 +70,19 @@ export default function Investors() {
       </section>
 
       <section className="sf-section sf-container">
-        <div className="section-label" data-reveal="">THE ROUNDS AHEAD</div>
+        <div className="section-label" data-reveal="">THE SEED AND THE ROADMAP</div>
         <div className="investors-rounds" data-reveal="1">
           {ROUNDS.map((round) => (
-            <article key={round.title} className="raise-stage is-later">
-              <div className="raise-stage__top"><span className="raise-stage__when">{round.when}</span></div>
+            <article key={round.title} className={`raise-stage ${round.now ? "is-now" : "is-later"}`}>
+              <div className="raise-stage__top"><span className="raise-stage__when">{round.when}</span>{round.now && <span className="raise-stage__badge">RAISING NOW</span>}</div>
               <h3>{round.title}</h3>
-              <span className="raise-stage__label">BUDGET</span>
-              <strong className="raise-stage__amount">{round.amount}</strong>
+              <span className="raise-stage__label">{round.label}</span>
+              {round.amount && <strong className="raise-stage__amount">{round.amount}</strong>}
               <p>{round.detail}</p>
             </article>
           ))}
         </div>
-        <p className="investors-fine" data-reveal="1">2 nm figures are estimates from public reports; TSMC publishes no prices. Year-1 production is a plan target, not an order.</p>
+        <p className="investors-fine" data-reveal="1">Bootstrapped so far: about $20K from the founders, $15K for the tape-out of the first three test chips and $5K for cloud compute and team. Dates after the seed are targets and plans, not orders.</p>
       </section>
 
       <section className="sf-section sf-container">
@@ -107,7 +109,7 @@ export default function Investors() {
             <p>{sent ? `Your email app should now be open with your details filled in. If it isn't, write to ${CONTACT}.` : `This opens your email app with your answers, addressed to ${CONTACT}.`}</p>
           </div>
         </form>
-        <p className="investors-fine investors-legal" data-reveal="1">Nothing on this page is an offer to sell, or a solicitation of an offer to buy, any securities. Any investment in Superfloat is offered only to identified persons, through definitive documents, under the laws that apply to them and to the company. The pre-seed and seed pages on Razorpay are separate and are described on those pages.</p>
+        <p className="investors-fine investors-legal" data-reveal="1">Nothing on this page is an offer to sell, or a solicitation of an offer to buy, any securities. Any investment in Superfloat is offered only to identified persons, through definitive documents, under the laws that apply to them and to the company.</p>
       </section>
     </div>
   );

@@ -4,23 +4,16 @@ import alosh from "../assets/about/alosh-denny.webp";
 import poojith from "../assets/about/poojith-devan.webp";
 import karthik from "../assets/about/karthik-prakash.webp";
 import projectReport from "../assets/about/project-report.webp";
-import tinkerhubMark from "../assets/about/tinkerhub-mark.webp";
 import FAQ from "../content/faq";
 import "./Home.css";
 
-const REPOS = [
-  { name: "superfloat", what: "The formats and the accelerator" },
-  { name: "superfloat.python", what: "Python DSL and kernels" },
-  { name: "superfloat.llvm", what: "Compiler" },
-];
-
-// The same rounds as the home page's raise section and the investors page.
+// The same figures as the home page's raise section and the investors page ("Superfloat for Investors", December 2026).
 const ROUNDS = [
-  { when: "DEC 2026", title: "Pre-seed", amount: "$30K", now: true, detail: "The first SF16 chip on ChipFoundry's CI2612 shuttle: the $14,950 tape-out, then boards, bring-up, duties and shipping." },
-  { when: "IN PARALLEL", title: "Seed", amount: "$500K", now: true, detail: "Batched SF prototypes, run alongside the first chip." },
-  { when: "2027", title: "2 nm test chip", amount: "$1.2M to $4.4M", detail: "A 10 mm² N2 shuttle chip, one 128 × 128 matrix unit in each format." },
-  { when: "Q4 2027", title: "Production tape-out", amount: "$23M to $59M", detail: "The 800 mm² die on its own N2 mask set, with IP, design service and test." },
-  { when: "2028", title: "Year-1 production", amount: "$106M to $176M", detail: "1,000 N2 wafers, about 40,000 chips at a planned cost of about $3,550 each." },
+  { when: "JUL 2024 TO DEC 2026", title: "Bootstrapped", amount: "≈ $20K", detail: "Paid by the founders: $15K for the tape-out of the first three test chips, $5K for cloud compute and team." },
+  { when: "DECEMBER 2026", title: "Seed", amount: "$5M", now: true, detail: "At a $25M pre-money valuation. 14 nm MPW silicon with a respin reserve, design-service NRE, packaging, bring-up and the core team." },
+  { when: "H1 2027", title: "14 nm MPW chip", amount: "TARGET", detail: "The SF16 matrix unit, SRAM and clock on a 14 nm multi-project wafer." },
+  { when: "H2 2027", title: "Bring-up", amount: "TARGET", detail: "First silicon measured, for defence and trading pilots." },
+  { when: "2028 ONWARDS", title: "Production", amount: "PLAN", detail: "The production die for defence, trading and vehicle customers, with 2 nm to follow." },
 ];
 
 const TEAM = [
@@ -93,8 +86,8 @@ export default function About() {
       <section className="sf-section sf-container about-money">
         <div className="about-money__copy">
           <h2 data-reveal="">Financial model</h2>
-          <p data-reveal="1">The software is free to use. The company raises in stages, and each round pays for the silicon the next one builds on: a 130 nm prototype first, then a 2 nm test chip, then the production die.</p>
-          <p className="about-money__fine" data-reveal="2">2 nm figures are estimates from public reports; TSMC publishes no prices. Year-1 production is a plan target, not an order.</p>
+          <p data-reveal="1">Superfloat builds AI inference chips and the software to program them. The founders paid for the first three test chips themselves. The $5M seed takes them to measured 14 nm silicon, and each stage after it pays for the silicon the next one builds on.</p>
+          <p className="about-money__fine" data-reveal="2">Dates after the seed are targets and plans, not orders.</p>
           <Link className="sf-button primary" to="/investors" data-reveal="2">For investors <span>↗</span></Link>
         </div>
         <ol className="about-money__rounds" data-reveal="1">
@@ -102,25 +95,10 @@ export default function About() {
             <li key={round.title} className={round.now ? "is-now" : ""}>
               <span className="about-money__when">{round.when}</span>
               <div><strong>{round.title}</strong><p>{round.detail}</p></div>
-              <span className="about-money__amount">{round.amount}</span>
+              <span className={`about-money__amount ${round.amount.includes("$") ? "" : "is-tag"}`}>{round.amount}</span>
             </li>
           ))}
         </ol>
-      </section>
-
-      <section className="sf-section sf-container about-who">
-        <div className="about-who__copy">
-          <h2 data-reveal="">The OpenSilicon Project</h2>
-          <p data-reveal="1">The OpenSilicon Project is Superfloat&apos;s work in the open: the number formats, the compiler, the kernels and the tooling, developed on GitHub where anyone can follow along and contribute. It was kickstarted by Alosh Denny, and it grows with the community that uses it.</p>
-          <ul className="about-who__repos" data-reveal="2" aria-label="The OpenSilicon Project on GitHub">
-            {REPOS.map((repo) => <li key={repo.name}><a href={`https://github.com/aloshdenny/${repo.name}`} target="_blank" rel="noopener noreferrer"><strong>{repo.name}</strong><span>{repo.what}</span></a></li>)}
-          </ul>
-        </div>
-        <a className="about-who__partner" href="https://tinkerhub.org" target="_blank" rel="noopener noreferrer" data-reveal="2">
-          <span className="about-who__tag">KICKSTARTER</span>
-          <span className="about-who__org"><img src={tinkerhubMark} width="288" height="289" alt="" /><strong>TinkerHub Foundation <span aria-hidden="true">↗</span></strong></span>
-          <span className="about-who__about">A non-profit community of tinkerers, makers and students. TinkerHub has been a very valuable kickstarter of the OpenSilicon Project.</span>
-        </a>
       </section>
 
       <section className="sf-section sf-container about-faq" aria-labelledby="about-faq-title">

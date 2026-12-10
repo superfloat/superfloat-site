@@ -1,4 +1,4 @@
-const openSiliconProject = {
+const superfloatStack = {
   title: "One stack, from PyTorch to silicon",
   seoTitle: "Superfloat's stack: PyTorch plugin, LLVM compiler, ISA and silicon",
   description: "Superfloat builds every layer a model passes through: a PyTorch plugin, an LLVM 18 compiler with SF16 as a native type, the sf Python library, a custom ISA and the Atreides silicon.",
@@ -7,7 +7,7 @@ const openSiliconProject = {
   note: "Note 04",
   byline: "The stack · PyTorch to silicon",
   body: `
-<p class="article-lead">Every layer between a trained model and the chip is Superfloat's own, so a model goes from PyTorch to silicon without leaving one toolchain. The work began as the OpenSilicon Project, kickstarted by Alosh Denny with TinkerHub Foundation, a non-profit community of tinkerers, makers and students.</p>
+<p class="article-lead">Every layer between a trained model and the chip is Superfloat's own, so a model goes from PyTorch to silicon without leaving one toolchain.</p>
 <h2>What are the layers?</h2>
 <table>
 <thead><tr><th>Layer</th><th>What it does</th></tr></thead>
@@ -36,4 +36,4 @@ y.status   # SFStatus(saturated=0, underflow=0, div0=0, invalid=0, exact=True)</
 `,
 };
 
-export default openSiliconProject;
+export default superfloatStack;

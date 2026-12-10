@@ -60,7 +60,7 @@ SYS  op, idx       ; systolic array: clear / load / compute / read</code></pre>
 <p>The first three Atreides test chips taped out on 7 December 2026 on a SkyWater 130 nm multi-project shuttle, with packaged parts expected back in May 2027. Next is a 14 nm multi-project wafer chip carrying the SF16 matrix unit, SRAM and clock, targeted for the first half of 2027, with bring-up in the second half. Production dies follow from 2028, and 2 nm after that.</p>
 <p>The process work has moved on too: on a predictive 2 nm process, Superfloat's 8-bit unit uses half the energy of an FP8 unit per multiply-add. The <a href="/blogs/sf8-energy-2nm">2 nm note</a> has the figures.</p>
 <h2>How do I program it?</h2>
-<p>A PyTorch plugin runs models on Superfloat without rewrites. Underneath it, the <a href="https://docs.superfloat.si/">sf Python library</a> runs arrays and kernels on an "atreides" device and reproduces the chip's results bit for bit, so software can be written and tested before the silicon arrives, and Superfloat's <a href="https://github.com/aloshdenny/superfloat.llvm">LLVM 18 fork</a> adds sf16 as a native C type. The <a href="/blogs/opensilicon-project">stack note</a> walks through each layer.</p>
+<p>A PyTorch plugin runs models on Superfloat without rewrites. Underneath it, the <a href="https://docs.superfloat.si/">sf Python library</a> runs arrays and kernels on an "atreides" device and reproduces the chip's results bit for bit, so software can be written and tested before the silicon arrives, and Superfloat's <a href="https://github.com/aloshdenny/superfloat.llvm">LLVM 18 fork</a> adds sf16 as a native C type. The <a href="/blogs/superfloat-stack">stack note</a> walks through each layer.</p>
 `,
 };
 
