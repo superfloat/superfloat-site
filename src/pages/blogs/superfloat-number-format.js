@@ -2,6 +2,7 @@ const superfloatNumberFormat = {
   title: "What is the Superfloat number format?",
   description: "Superfloat (SFx) is a family of exponent-free number formats for AI, SF4 to SF16: how it is defined, how it compares with FP16, BF16 and FP8, and its accuracy.",
   datePublished: "2026-10-30",
+  dateModified: "2026-12-10",
   note: "Note 02",
   byline: "The format · SF4 to SF16",
   body: `
@@ -36,7 +37,7 @@ SF16: k = 16384  →  16384 / 32768 = 0.5</code></pre>
 <tr><td>SF8</td><td>1</td><td>0</td><td>7</td></tr>
 </tbody>
 </table>
-<p>Without an exponent, a multiply-accumulate unit needs no exponent-difference shifter, no leading-zero detector and no normalisation and rounding stage. In Superfloat's own 130 nm hardening runs, an IEEE FP16 processing element built through the same flow needed 1.40× the standard-cell area of an SF16 element, and its implied maximum clock was 50 MHz against SF16's 75 MHz. The <a href="/blogs/atreides-accelerator">Atreides note</a> has the full tables.</p>
+<p>Without an exponent, a multiply-accumulate unit needs no exponent-difference shifter, no leading-zero detector and no normalisation and rounding stage. In Superfloat's own 130 nm hardening runs, an IEEE FP16 processing element built through the same flow needed 1.40× the standard-cell area of an SF16 element, and its implied maximum clock was 50 MHz against SF16's 75 MHz. The <a href="/blogs/atreides-accelerator">Atreides note</a> has the full tables. At 8 bits on a predictive 2 nm process, an SF8 unit uses 0.51× the energy of an FP8 unit per multiply-add and is 42% smaller; the <a href="/blogs/sf8-energy-2nm">2 nm note</a> has the comparison.</p>
 <h2>What accuracy does it keep?</h2>
 <p>The <a href="https://github.com/aloshdenny/superfloat">superfloat</a> repository measures SFx against FP32 controls trained in the same pipeline (accuracy for classification, mAP for detection):</p>
 <table>

@@ -1,12 +1,13 @@
 const atreidesAccelerator = {
   title: "Atreides: an AI accelerator with no exponent hardware",
   seoTitle: "Atreides AI accelerator: no exponent hardware · Superfloat",
-  description: "Atreides is Superfloat's Q1.15 AI accelerator: a systolic array, a 14-instruction ISA and FMA units with no exponent logic, signed off on SkyWater 130 nm.",
+  description: "Atreides is Superfloat's Q1.15 AI accelerator: a systolic array, a 14-instruction ISA and FMA units with no exponent logic, signed off on SkyWater 130 nm, with its first test chips taped out in December 2026.",
   datePublished: "2026-10-30",
+  dateModified: "2026-12-10",
   note: "Note 03",
   byline: "The chip · Atreides",
   body: `
-<p class="article-lead">Atreides is the accelerator Superfloat builds around its own number format. It computes in SF16 (Q1.15 fixed point) on a systolic array and on scalar fused multiply-add units that carry no exponent hardware at all. Its RTL, testbenches and Sky130 hardening flow are open in <a href="https://github.com/aloshdenny/superfloat.gpu">superfloat.gpu</a>.</p>
+<p class="article-lead">Atreides is the accelerator Superfloat builds around its own number format. It computes in SF16 (Q1.15 fixed point) on a systolic array and on scalar fused multiply-add units that carry no exponent hardware at all. Its first three test chips taped out on 7 December 2026.</p>
 <h2>What is inside the first Atreides chip?</h2>
 <table>
 <thead><tr><th>Item</th><th>Value</th></tr></thead>
@@ -56,9 +57,10 @@ FMA  Rd, Rs, Rt    ; Rd = (Rs × Rt) + Rd, Q1.15
 ACT  Rd, Rs, Rt    ; bias add + activation
 SYS  op, idx       ; systolic array: clear / load / compute / read</code></pre>
 <h2>When does Atreides reach silicon?</h2>
-<p>Three Atreides chips are signed off on SkyWater's 130 nm process. The first SF16 chip tapes out on ChipFoundry's CI2612 shuttle on 7 December 2026, with packaged parts expected back in May 2027. The plan after that is a 10 mm² TSMC N2 (2 nm) test chip with one 128 × 128 matrix unit in each format, then an 800 mm² production die. The <a href="/investors">investors page</a> lists the stages and what each one costs.</p>
+<p>The first three Atreides test chips taped out on 7 December 2026 on a SkyWater 130 nm multi-project shuttle, with packaged parts expected back in May 2027. Next is a 14 nm multi-project wafer chip carrying the SF16 matrix unit, SRAM and clock, targeted for the first half of 2027, with bring-up in the second half. Production dies follow from 2028, and 2 nm after that.</p>
+<p>The process work has moved on too: on a predictive 2 nm process, Superfloat's 8-bit unit uses half the energy of an FP8 unit per multiply-add. The <a href="/blogs/sf8-energy-2nm">2 nm note</a> has the figures.</p>
 <h2>How do I program it?</h2>
-<p>The <a href="https://docs.superfloat.si/">sf Python library</a> runs arrays and kernels on an "atreides" device and reproduces the chip's results bit for bit, so software can be written and tested before the silicon arrives. A <a href="https://github.com/aloshdenny/superfloat.llvm">Clang/LLVM fork</a> adds sf16 as a built-in C type.</p>
+<p>A PyTorch plugin runs models on Superfloat without rewrites. Underneath it, the <a href="https://docs.superfloat.si/">sf Python library</a> runs arrays and kernels on an "atreides" device and reproduces the chip's results bit for bit, so software can be written and tested before the silicon arrives, and Superfloat's <a href="https://github.com/aloshdenny/superfloat.llvm">LLVM 18 fork</a> adds sf16 as a native C type. The <a href="/blogs/opensilicon-project">stack note</a> walks through each layer.</p>
 `,
 };
 

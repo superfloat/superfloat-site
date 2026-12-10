@@ -10,7 +10,7 @@ export const OG_IMAGE = `${SITE}/og.png`;
 const ORG = `${SITE}/#organization`;
 const FOUNDER = `${SITE}/#alosh-denny`;
 const GITHUB = "https://github.com/aloshdenny";
-const REPOS = ["superfloat", "superfloat.python", "superfloat.llvm", "superfloat.cuda", "superfloat.arduino"];
+const REPOS = ["superfloat", "superfloat.python", "superfloat.llvm"];
 
 const PAGES = {
   "/": {
