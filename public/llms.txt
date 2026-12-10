@@ -10,21 +10,22 @@ Key facts:
 - Compared with BF16 (8 exponent bits) and FP8 (4 or 5 exponent bits), Superfloat spends no bits on an exponent. Superfloat's target is twice the speed at half the price for the same multiply-accumulate.
 - Atreides is Superfloat's AI accelerator. Its first three test chips taped out on a SkyWater 130 nm multi-project shuttle on 7 December 2026, with parts back in May 2027. A 14 nm multi-project wafer chip is targeted for 2027, production dies from 2028, and 2 nm after that.
 - In gate-level results on a predictive 2 nm process, Superfloat's SF8 unit uses 0.51× the energy of FP8 per multiply-add (108 fJ against 214 fJ) and 0.48× MXFP8's, in a 42% smaller unit.
-- One stack, top to bottom: a PyTorch plugin, the Python library `sf`, an LLVM 18 compiler with SF16 as a native type, a custom 16-bit ISA and the Atreides silicon. The work began as the OpenSilicon Project, kickstarted by Alosh Denny with TinkerHub Foundation.
+- One stack, top to bottom: a PyTorch plugin, the Python library `sf`, an LLVM 18 compiler with SF16 as a native type, a custom 16-bit ISA and the Atreides silicon.
+- Funding: bootstrapped by the founders, about $20K spent ($15K on the first tape-out, $5K on cloud compute and team). Raising a $5M seed at a $25M pre-money valuation.
 - Team: Alosh Denny (Founder and CEO), Poojith Devan (Director of R&D), Karthik Prakash (Director of Compiler Design).
 - Superfloat began in 2024 as a college major project on quantization (Weight-Aware Selective Quantization).
 
 ## Pages
 
 - [Home](https://superfloat.si/): the number format, the compute lab (SF16 vs BF16 multiply-accumulate and systolic arrays), applications and the current raise
-- [About](https://superfloat.si/about/): story, vision, mission, team, financial model, the OpenSilicon Project and FAQ
+- [About](https://superfloat.si/about/): story, vision, mission, team, financial model and FAQ
 - [Research notes](https://superfloat.si/blogs/): technical notes
 - [Inside the Superfloat compute model](https://superfloat.si/blogs/accelerated-hardware/): bit layouts, storage arithmetic, the nine-stage MAC pipeline and the systolic array
 - [What is the Superfloat number format?](https://superfloat.si/blogs/superfloat-number-format/): the SFx definition, the SF4 to SF16 range table, comparison with FP16, BF16 and FP8, and measured accuracy
 - [Atreides: an AI accelerator with no exponent hardware](https://superfloat.si/blogs/atreides-accelerator/): chip configuration, the FMA unit, Sky130 hardening results against IEEE FP16 and FP32, and the ISA
-- [One stack, from PyTorch to silicon](https://superfloat.si/blogs/opensilicon-project/): the PyTorch plugin, the sf Python library, the LLVM compiler, the ISA, bit-identical outputs and integer-only inference
+- [One stack, from PyTorch to silicon](https://superfloat.si/blogs/superfloat-stack/): the PyTorch plugin, the sf Python library, the LLVM compiler, the ISA, bit-identical outputs and integer-only inference
 - [Half the energy of FP8 per multiply-add](https://superfloat.si/blogs/sf8-energy-2nm/): SF8 against FP8 and MXFP8 at gate level on a predictive 2 nm process, and the limits of that result
-- [Investors](https://superfloat.si/investors/): rounds from pre-seed to production, and how diligence works
+- [Investors](https://superfloat.si/investors/): the $5M seed at a $25M pre-money valuation, the roadmap to 14 nm and production, and how diligence works
 
 ## Docs and code
 

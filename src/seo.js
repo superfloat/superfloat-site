@@ -19,7 +19,7 @@ const PAGES = {
   },
   "/about": {
     title: "About Superfloat · AI number formats and chips",
-    description: "The team, story, mission and funding of Superfloat, the AI hardware company behind the SF number formats, the Atreides chip and the OpenSilicon Project.",
+    description: "The team, story, mission and funding of Superfloat, the AI hardware company behind the SF number formats, the Atreides chip and the software that programs it.",
   },
   "/blogs": {
     title: "Research notes · Superfloat",
@@ -27,7 +27,7 @@ const PAGES = {
   },
   "/investors": {
     title: "Investors · Superfloat",
-    description: "Invest in Superfloat: the pre-seed and seed rounds, the 2 nm test chip and production tape-out they lead to, and how diligence works.",
+    description: "Invest in Superfloat: the $5M seed at a $25M pre-money valuation, the road to first 14 nm silicon, and how diligence works.",
   },
 };
 
