@@ -67,7 +67,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="sf-section sf-container about-team">
+      <section id="team" className="sf-section sf-container about-team">
         <h2 data-reveal="">Our team</h2>
         <ul className="about-team__grid">
           {TEAM.map((person, i) => (

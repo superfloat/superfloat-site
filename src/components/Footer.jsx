@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { scrollToTop } from "../smoothScroll";
+import "./Shell.css";
 
 export default function Footer() {
   const { pathname } = useLocation();
@@ -8,5 +9,17 @@ export default function Footer() {
     event.preventDefault();
     scrollToTop();
   };
-  return <footer className="sf-footer"><Link className="sf-brand" to="/" onClick={toTop}>superfloat<span className="brand-period">.</span></Link><span>Scalable precision. AI at the edge.</span><nav className="sf-footer__links" aria-label="Footer"><Link to="/about">About</Link><Link to="/blogs">Research</Link><Link to="/investors">Investors</Link><a href="https://docs.superfloat.si">Docs</a><a href="https://github.com/aloshdenny/superfloat">GitHub</a><a href="mailto:alosh@superfloat.si">Contact</a></nav><span>© {new Date().getFullYear()} Superfloat</span></footer>;
+  return (
+    <footer className="an-footer">
+      <div className="an-footer__inner">
+        <div className="an-footer__grid">
+          <Link className="an-footer__brand" to="/" onClick={toTop}>SUPERFLOAT</Link>
+          <nav aria-label="Company"><div className="an-panel__heading">COMPANY</div><Link to="/about">About</Link><Link to="/about#team">Team</Link><Link to="/blogs">Research</Link></nav>
+          <nav aria-label="Work with us"><div className="an-panel__heading">WORK WITH US</div><Link to="/investors">Investors</Link><a href="mailto:alosh@superfloat.si?subject=Careers%20at%20Superfloat">Careers</a><a href="https://docs.superfloat.si">Docs</a></nav>
+          <nav aria-label="Contact"><div className="an-panel__heading">CONTACT</div><a href="mailto:alosh@superfloat.si">alosh@superfloat.si</a><a href="https://www.linkedin.com/company/143979780">LinkedIn</a></nav>
+        </div>
+        <div className="an-footer__legal">COPYRIGHT © {new Date().getFullYear()} SUPERFLOAT PRIVATE LIMITED · EST. 2024</div>
+      </div>
+    </footer>
+  );
 }

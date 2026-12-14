@@ -1,124 +1,164 @@
-import { Suspense } from "react";
 import { Link } from "react-router-dom";
-import GlyphHero from "../components/glyph-hero/GlyphHero";
-import lazyWhenNear from "../components/lazyWhenNear";
-// The explainers' styles stay in the main stylesheet so their prerendered HTML is styled before their code loads.
-import "../components/FormatExplorer.css";
-import "../components/format-race/FormatRace.css";
-import { scrollToSection } from "../smoothScroll";
+import { POSTS } from "./blogs";
+import heroDie from "../assets/home/hero-die-130.webp";
+import die130 from "../assets/home/die-130-full.webp";
+import macro14 from "../assets/home/macro-2nm.webp";
+import units from "../assets/home/units-2nm.webp";
+import arrayStrip from "../assets/home/strip-array.webp";
 import "./Home.css";
+import "./Home2.css";
 
-// Below the fold: prerendered, then loaded and hydrated as they scroll near (see lazyWhenNear).
-const FormatExplorer = lazyWhenNear("#technology", () => import("../components/FormatExplorer"));
-const ComputeArray = lazyWhenNear("#architecture", () => import("../components/ComputeArray"));
-const FormatRace = lazyWhenNear("#architecture", () => import("../components/format-race/FormatRace"));
+// The Atreides family, from "Superfloat for Investors" and the readiness plans (December 2026).
+const CHIPS = [
+  { name: "Atreides 130", tagline: "First silicon, taped out", meta: "130 NM · TAPED OUT 7 DEC 2026", image: die130, alt: "Layout of the Atreides 130 nm die", size: "is-large" },
+  { name: "Atreides 14", tagline: "The matrix unit at 14 nm", meta: "14 NM MPW · TARGET H1 2027", image: macro14, alt: "Layout of a 128 by 128 matrix unit" },
+  { name: "Production die", tagline: "128 matrix units, one die", meta: "819 MM² · PROJECTED", image: units, alt: "Sixteen routed matrix units" },
+  { name: "Atreides 2 nm", tagline: "The next node", meta: "NEXT NODE · TO FOLLOW", image: arrayStrip, alt: "Systolic array routing at 130 nm", size: "is-wide" },
+];
 
-// The raise, from "Superfloat for Investors" (December 2026).
-const RAISE_NOW = [
-  {
-    when: "JUL 2024 TO DEC 2026", title: "Bootstrapped", badge: "DONE", label: "SPENT BY THE FOUNDERS", amount: "≈ $20K",
-    detail: "The first three Atreides test chips taped out on 7 December 2026 on a 130 nm multi-project shuttle. Parts back May 2027.",
-    breakdown: [
-      { amount: "$15K", what: "Tape-out of the first three test chips" },
-      { amount: "$5K", what: "Cloud compute and team, over the past year" },
-    ],
-  },
-  {
-    when: "DECEMBER 2026", title: "Seed", badge: "RAISING NOW", label: "RAISING", amount: "$5M",
-    detail: "At a $25M pre-money valuation, $30M post-money. Takes Atreides from its first taped-out chips to measured 14 nm silicon, with a respin reserve.",
-    breakdown: [
-      { amount: "$3.2M", what: "14 nm MPW silicon: the first shuttle plus a respin reserve, dozens of dies for bring-up" },
-      { amount: "$1.2M", what: "Design-service NRE: PDK access, 14 nm sign-off and tape-out handling" },
-      { amount: "$300K", what: "Packaging and bring-up: packages, boards and lab measurement" },
-      { amount: "$300K", what: "Team and engineering: a lean core team to tape-out and lab validation" },
-    ],
-    cta: true,
-  },
+const LINEUP = [
+  { chip: "Atreides 130", node: "SkyWater 130 nm", compute: "4 tiles, 256 MACs at 50 MHz. SF16, FP16 and BF16 from one design", memory: "On-tile scratchpads", status: "Taped out 7 Dec 2026. Parts back May 2027" },
+  { chip: "Atreides 14", node: "14 nm MPW, about 10 mm²", compute: "One 128 × 128 SF16 matrix unit", memory: "12 MB SRAM", status: "Target H1 2027" },
+  { chip: "Production die", node: "819 mm²", compute: "128 matrix units, 4.19 dense 16-bit PFLOPS at 1 GHz", memory: "1.38 GB SRAM, four HBM3E stacks, 4.92 TB/s", status: "Projected. Production from 2028" },
+  { chip: "Atreides 2 nm", node: "2 nm", compute: "The production die on the next node", memory: "To be set", status: "Plan, to follow" },
 ];
-const RAISE_LATER = [
-  { when: "H1 2027", title: "14 nm MPW chip", label: "TARGET", detail: "The SF16 matrix unit, SRAM and clock, taped out on a 14 nm multi-project wafer." },
-  { when: "H2 2027", title: "Bring-up", label: "TARGET", detail: "Dies back and measured against the models: first silicon for defence and trading pilots." },
-  { when: "2028 ONWARDS", title: "Production", label: "PLAN", detail: "The production die for defence, trading and vehicle customers." },
-  { when: "TO FOLLOW", title: "2 nm", label: "PLAN", detail: "The next node after 14 nm, for 2028." },
+
+const MARKETS = [
+  { domain: "DEFENCE DOMAIN", budget: "< 1 ms", title: "Autonomous defence", detail: "Seekers and swarms recognise, rank and re-plan inside the terminal window, with no link back to base." },
+  { domain: "MARKETS DOMAIN", budget: "< 1 µs", title: "Algorithmic trading", detail: "The shortest path from market data to order wins. Inference has to fit that budget." },
+  { domain: "ROAD DOMAIN", budget: "< 10 ms", title: "Autonomous vehicles", detail: "Perceive, predict and plan within each sensor frame, on board, with no round trip to a data centre." },
 ];
+
+const STACK = [
+  { title: "PyTorch plugin", detail: "Models run on Superfloat without rewrites." },
+  { title: "sf", detail: "The Python library, bit-exact with the chip, so software is tested before silicon." },
+  { title: "Compiler", detail: "Our LLVM 18 fork with SF16 as a native type." },
+  { title: "ISA and silicon", detail: "A custom 16-bit ISA, SIMT threads and 8 × 8 systolic arrays. Bit-identical outputs on every run." },
+];
+
+const formatDate = (iso) => iso.split("-").reverse().join("/");
+const notes = Object.entries(POSTS)
+  .map(([slug, post]) => ({ slug, ...post }))
+  .sort((a, b) => b.datePublished.localeCompare(a.datePublished) || b.note.localeCompare(a.note, undefined, { numeric: true }));
+const [latest, ...earlier] = notes;
+
+function Mark({ size = 56 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="an-mark">
+      <rect x="5" y="5" width="54" height="54" rx="14" fill="none" stroke="currentColor" strokeWidth="3" />
+      <text x="32" y="43" textAnchor="middle" fontFamily="Georgia, serif" fontStyle="italic" fontSize="30" fill="currentColor">sf</text>
+    </svg>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="technical-home">
-      <section className="sf-hero sf-container">
-        <div className="hero-copy">
-          <h1 data-reveal="1">Super <em>Intelligence.</em><span className="hero-sub">Done <em>Better</em></span></h1>
-          <p className="hero-description" data-reveal="2">The infrastructure datatype for ultrafast intelligence at scale</p>
-        </div>
-        <div className="hero-stage" data-reveal="3"><GlyphHero /></div>
-      </section>
-      <section id="technology" className="sf-section sf-container">
-        <div className="section-label" data-reveal="">THE NUMBER FORMAT</div>
-        <div className="section-heading" data-reveal="1"><h2>Precision is a<br /><em>design variable.</em></h2><p>Every stored bit has a cost. Superfloat lets you explore word widths from SF4 to SF16, making numerical representation part of the hardware design space.</p></div>
-        <div data-reveal="2"><Suspense fallback={null}><FormatExplorer /></Suspense></div>
-        <div className="format-notes" data-reveal="1"><p><span>READ THE WORD</span>BF16 separates sign, exponent, and fraction. The Superfloat view highlights the sign and scalable value field.</p><p><span>CHOOSE THE TRADEOFF</span>Fewer bits reduce raw storage per value. Model accuracy and realized speed depend on the workload and implementation.</p></div>
-      </section>
-      <section className="architecture-band" id="architecture">
-        <div className="sf-container sf-section">
-          <div className="section-label" data-reveal="">THE COMPUTE LAB</div>
-          <div className="section-heading" data-reveal="1"><h2>2× faster<br /><em>at ½ the price.</em></h2><p>The same multiply-accumulate, without the exponent hardware. Watch an SF16 unit and a BF16 unit run side by side, then flip to the systolic arrays they build.</p></div>
-          <div className="lab-array" data-reveal="2"><Suspense fallback={null}><ComputeArray /></Suspense></div>
-          <div data-reveal="2"><Suspense fallback={null}><FormatRace /></Suspense></div>
+    <div className="an-home">
+      <section className="an-wrap an-hero-wrap" aria-labelledby="hero-title">
+        <div className="an-hero">
+          <img src={heroDie} alt="" className="an-hero__image" fetchPriority="high" />
+          <div className="an-hero__copy">
+            <h1 id="hero-title">© Superfloat<br />AI inference chips<br />for decisions that<br />can&apos;t wait</h1>
+            <Mark />
+          </div>
         </div>
       </section>
-      <section id="applications" className="sf-section sf-container">
-        <div className="section-label" data-reveal="">THE DESIGN SPACE</div>
-        <div className="section-heading" data-reveal="1"><h2>Big models.<br /><em>Finite resources.</em></h2><p>Edge inference lives inside constraints. A configurable datatype gives hardware designers another variable to investigate.</p></div>
-        <div className="use-case-grid">
-          <article data-reveal="1"><div className="case-glyph" aria-hidden="true">[ W ] → [ W′ ]</div><span className="section-label">MEMORY / REPRESENTATION</span><h3>Make every bit count.</h3><p>Explore smaller representations for weights and activations. Evaluate storage savings alongside the numerical behavior of your workload.</p><span className="case-tag">WEIGHTS · ACTIVATIONS · STORAGE</span></article>
-          <article data-reveal="2"><div className="case-glyph" aria-hidden="true">Σ aᵢ · bᵢ</div><span className="section-label">COMPUTE / DATAFLOW</span><h3>Look inside the operation.</h3><p>Trace multiplication and accumulation, then inspect how repeated operations move through a processing-element array.</p><span className="case-tag">MAC · PIPELINING · SYSTOLIC ARRAYS</span></article>
-          <article data-reveal="3"><div className="case-glyph" aria-hidden="true">sensor → ƒ(x)</div><span className="section-label">EDGE / DEPLOYMENT</span><h3>Design for the constraint.</h3><p>Investigate precision choices for robotics, wearables, and embedded sensing, where memory, latency, and energy budgets matter.</p><span className="case-tag">ROBOTICS · IOT · EMBEDDED AI</span></article>
-        </div>
-      </section>
-      <section className="research-section sf-container">
-        <div data-reveal="1"><div className="section-label">FIELD NOTES</div><h2>Under the hood.</h2><p>Ideas, architecture, and the details behind the datapath.</p></div>
-        <Link to="/blogs/accelerated-hardware" className="research-link" data-reveal="2"><span className="section-label">ARCHITECTURE / IMPLEMENTATION NOTES</span><h3>Inside the Superfloat compute model <span>↗</span></h3><span>Read the model, math, and limitations</span></Link>
-      </section>
-      <section id="raise" className="sf-section sf-container raise-section">
-        <div className="section-label" data-reveal="">THE RAISE</div>
-        <div className="section-heading" data-reveal="1"><h2>From 130 nm to 2 nm,<br /><em>one stage at a time.</em></h2><p>Each stage puts the format in silicon that the next stage builds on. We paid for the first chips ourselves; the seed takes them to 14 nm.</p></div>
-        <ol className="raise-now">
-          {RAISE_NOW.map((stage, i) => (
-            <li key={stage.title} className={`raise-stage is-now ${stage.cta ? "" : "is-done"}`} data-reveal={String(i + 1)}>
-              <div className="raise-stage__top"><span className="raise-stage__when">{stage.when}</span><span className="raise-stage__badge">{stage.badge}</span></div>
-              <h3>{stage.title}</h3>
-              <span className="raise-stage__label">{stage.label}</span>
-              <strong className="raise-stage__amount">{stage.amount}</strong>
-              <p>{stage.detail}</p>
-              {stage.breakdown && (
-                <dl className="raise-breakdown">
-                  {stage.breakdown.map((item) => <div key={item.what}><dt>{item.amount}</dt><dd>{item.what}</dd></div>)}
-                </dl>
-              )}
-              {stage.cta && <div className="raise-stage__cta"><Link className="sf-button primary" to="/investors">Talk to us about the seed <span>↗</span></Link></div>}
-            </li>
+
+      <section id="chips" className="an-wrap an-section">
+        <div className="an-rule"><span>Chips</span><span className="an-muted">Atreides family</span></div>
+        <div className="an-tiles">
+          {CHIPS.map((chip) => (
+            <a key={chip.name} href="#lineup" className={`an-tile ${chip.size || ""}`}>
+              <img src={chip.image} alt={chip.alt} loading="lazy" />
+              <span className="an-tile__meta">{chip.meta}</span>
+              <span className="an-tile__name"><strong>{chip.name}</strong><span>{chip.tagline}</span></span>
+            </a>
           ))}
-        </ol>
-        <div className="raise-gate" data-reveal="1">
-          <Link to="/investors" className="raise-gate__icon" aria-label="Investors: the roadmap after seed">
-            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="14" width="5" height="9" rx="1.5" /><rect x="10.5" y="9" width="5" height="14" rx="1.5" /><rect x="18" y="3" width="5" height="20" rx="1.5" /></svg>
-          </Link>
-          <Link to="/investors" className="raise-gate__label">INVESTORS · THE ROADMAP <span>↗</span></Link>
-        </div>
-        <div className="raise-carousel" data-reveal="2">
-          <ul className="raise-track">
-            {[...RAISE_LATER, ...RAISE_LATER].map((stage, i) => (
-              <li key={i} className="raise-stage is-later" aria-hidden={i >= RAISE_LATER.length || undefined}>
-                <div className="raise-stage__top"><span className="raise-stage__when">{stage.when}</span></div>
-                <h3>{stage.title}</h3>
-                <span className="raise-stage__label">{stage.label}</span>
-                <p>{stage.detail}</p>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
-      <section className="sf-container closing-section" data-reveal="1"><span className="section-label">PRECISION IS ONLY THE BEGINNING.</span><h2>Get closer to<br /><em>the computation.</em></h2><div className="sf-actions"><a className="sf-button primary" href="#architecture" onClick={(event) => { event.preventDefault(); scrollToSection("architecture"); }}>Open the compute lab <span>↑</span></a></div><span className="closing-code" aria-hidden="true">01010011<br />01000110</span></section>
+
+      <section id="lineup" className="an-wrap an-section">
+        <div className="an-rule"><span>The lineup</span></div>
+        <div className="an-table" role="table" aria-label="The Atreides lineup">
+          <div className="an-table__row an-table__head" role="row">{["Chip", "Node", "Compute", "Memory", "Status"].map((h) => <span key={h} role="columnheader">{h}</span>)}</div>
+          {LINEUP.map((row) => (
+            <div key={row.chip} className="an-table__row" role="row">
+              <strong role="cell">{row.chip}</strong><span role="cell">{row.node}</span><span role="cell">{row.compute}</span><span role="cell">{row.memory}</span><span role="cell">{row.status}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="markets" className="an-wrap an-section">
+        <div className="an-rule"><span>Markets</span></div>
+        <div className="an-markets">
+          {MARKETS.map((m) => (
+            <article key={m.title} className="an-market">
+              <span className="an-mono an-muted">{m.domain}</span>
+              <div>
+                <div className="an-market__budget">{m.budget}</div>
+                <h2>{m.title}</h2>
+                <p>{m.detail}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="format" className="an-light">
+        <div className="an-wrap an-split">
+          <div>
+            <div className="an-label">The format</div>
+            <div className="an-huge">0.51×</div>
+          </div>
+          <div>
+            <h2>The energy of FP8 per multiply-add.</h2>
+            <p>Superfloat drops the exponent and spends every bit on value. Our 8-bit unit uses 108 fJ per multiply-add against FP8&apos;s 214 fJ, and 0.48× MXFP8&apos;s, in a unit 42% smaller. Same process, same clock, same data.</p>
+            <p className="an-mono an-fine">GATE-LEVEL RESULTS ON A PREDICTIVE 2 NM PROCESS. NOT MEASURED SILICON. <Link to="/blogs/sf8-energy-2nm">READ THE NOTE ↗</Link></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="stack" className="an-wrap an-section an-section--tall">
+        <div className="an-rule"><span>Software</span><span className="an-muted">PyTorch to silicon</span></div>
+        <h2 className="an-statement">One stack. Every layer is ours.</h2>
+        <div className="an-stack">
+          {STACK.map((s) => <div key={s.title}><h3>{s.title}</h3><p>{s.detail}</p></div>)}
+        </div>
+      </section>
+
+      <section id="research" className="an-light">
+        <div className="an-wrap an-research">
+          <div className="an-research__head"><h2>Research</h2><Link to="/blogs">All notes ↗</Link></div>
+          <div className="an-split an-split--top">
+            <div>
+              <div className="an-mono">{formatDate(latest.datePublished)}</div>
+              <h3>{latest.title}</h3>
+              <p>{latest.description}</p>
+              <Link to={`/blogs/${latest.slug}`} className="an-underline">Read more ↗</Link>
+            </div>
+            <div className="an-research__image"><img src={units} alt="" loading="lazy" /></div>
+          </div>
+          <div className="an-research__list">
+            {earlier.slice(0, 3).map((n) => (
+              <Link key={n.slug} to={`/blogs/${n.slug}`}><span className="an-mono">{formatDate(n.datePublished)}</span><strong>{n.title}</strong></Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="seed" className="an-seed">
+        <div className="an-wrap an-split">
+          <div>
+            <div className="an-label">Seed · December 2026</div>
+            <h2 className="an-seed__title">$5M to first<br />14 nm silicon</h2>
+          </div>
+          <div>
+            <p>At a $25M pre-money valuation. We paid for our first three test chips ourselves, about $20K. The seed takes Atreides to measured 14 nm silicon, with a respin reserve.</p>
+            <Link to="/investors" className="an-outline">For investors <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
