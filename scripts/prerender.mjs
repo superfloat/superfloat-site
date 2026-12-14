@@ -25,6 +25,7 @@ const SOURCES = {
   "/about": ["src/pages/About.jsx", "src/content/faq.js"],
   "/blogs": ["src/pages/BlogList.jsx", "src/pages/blogs"],
   "/investors": ["src/pages/Investors.jsx"],
+  "/legal": ["src/pages/Legal.jsx"],
 };
 const today = new Date().toISOString().slice(0, 10);
 const root = fileURLToPath(new URL("../", import.meta.url));
