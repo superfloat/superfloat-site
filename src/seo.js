@@ -29,6 +29,10 @@ const PAGES = {
     title: "Investors · Superfloat",
     description: "Invest in Superfloat: the $5M seed at a $25M pre-money valuation, the road to first 14 nm silicon, and how diligence works.",
   },
+  "/legal": {
+    title: "Company information · Superfloat",
+    description: "Superfloat's registered office in Kalamassery, Kerala, and how to contact the company.",
+  },
 };
 
 const NOT_FOUND = { title: "Page not found · Superfloat", description: "This address does not match a Superfloat page.", noindex: true };
@@ -52,6 +56,7 @@ const organization = {
   "@type": "Organization",
   "@id": ORG,
   name: "Superfloat",
+  legalName: "Superfloat Private Limited",
   alternateName: ["SuperFloat", "Superfloat AI"],
   url: `${SITE}/`,
   logo: { "@type": "ImageObject", url: `${SITE}/logo512.png`, width: 512, height: 512 },
@@ -61,6 +66,14 @@ const organization = {
   foundingDate: "2024",
   founder: { "@id": FOUNDER },
   email: "alosh@superfloat.si",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Building No. XXI/152, Corrazone, Panadans, Cochin University P.O.",
+    addressLocality: "Kalamassery",
+    addressRegion: "Kerala",
+    postalCode: "682022",
+    addressCountry: "IN",
+  },
   knowsAbout: ["Number formats", "Quantization", "AI accelerators", "ASIC design", "Systolic arrays", "Edge AI", "Compilers"],
   sameAs: [`${GITHUB}/superfloat`, "https://docs.superfloat.si/"],
 };

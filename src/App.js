@@ -7,6 +7,7 @@ import BlogList from "./pages/BlogList";
 import BlogPost from "./pages/BlogPost";
 import Investors from "./pages/Investors";
 import About from "./pages/About";
+import Legal from "./pages/Legal";
 import DocsRedirect from "./components/DocsRedirect";
 import RoutePosition from "./components/RoutePosition";
 import RevealOnScroll from "./components/RevealOnScroll";
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/blogs/:slug" element={<BlogPost/>} />
             <Route path="/investors" element={<Investors />} />
             <Route path="/about" element={<About />} />
+            <Route path="/legal" element={<Legal />} />
             <Route path="/docs/*" element={<DocsRedirect />} />
             <Route path="*" element={<section className="max-w-3xl mx-auto px-6 py-20"><h1>Page not found.</h1><p>This address does not match a Superfloat page.</p><Link className="sf-button primary" to="/">Return to Superfloat →</Link></section>} />
           </Routes>

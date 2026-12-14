@@ -19,6 +19,7 @@ export default function Footer() {
           <nav aria-label="Contact"><div className="an-panel__heading">CONTACT</div><a href="mailto:alosh@superfloat.si">alosh@superfloat.si</a><a href="https://www.linkedin.com/company/143979780">LinkedIn</a></nav>
         </div>
         <div className="an-footer__legal">COPYRIGHT © {new Date().getFullYear()} SUPERFLOAT PRIVATE LIMITED · EST. 2024</div>
+        <nav className="an-footer__fine" aria-label="Legal"><Link to="/legal">Company information</Link></nav>
       </div>
     </footer>
   );

@@ -103,3 +103,4 @@
 .dark .an-page .raise-stage.is-now .raise-stage__badge { color:#111; }
 .an-article-body > *,.an-row > * { min-width:0; }
 .an-page .research-article pre { overflow-x:auto; }
+.an-address { font-style:normal; font-size:clamp(20px,1.8vw,26px); line-height:1.45; color:var(--sf-ink); }
