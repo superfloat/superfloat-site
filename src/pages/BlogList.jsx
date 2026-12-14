@@ -1,26 +1,46 @@
 import { Link } from "react-router-dom";
 import { POSTS } from "./blogs";
+import { noteImage } from "../content/noteImages";
+import "./Home.css";
+import "./Pages.css";
 
-// Every note in src/pages/blogs, numbered in the order they were written.
-const blogs = Object.entries(POSTS)
-  .map(([slug, post]) => ({ slug, title: post.title, date: post.note, author: post.byline }))
-  .sort((a, b) => a.date.localeCompare(b.date, undefined, { numeric: true }));
+const formatDate = (iso) => iso.split("-").reverse().join("/");
+
+// Every note in src/pages/blogs, newest first: the latest as a feature, the rest as a list.
+const notes = Object.entries(POSTS)
+  .map(([slug, post]) => ({ slug, ...post }))
+  .sort((a, b) => b.datePublished.localeCompare(a.datePublished) || b.note.localeCompare(a.note, undefined, { numeric: true }));
 
 export default function BlogList() {
+  const [latest] = notes;
+  const image = noteImage(latest.slug);
   return (
-    <section className="max-w-3xl mx-auto px-6 py-20">
-      <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-white">Research notes</h1>
-      <p className="text-lg text-gray-600 dark:text-zinc-400 mb-16">Architecture, arithmetic, and AI at the edge.</p>
-      
-      <div className="space-y-4">
-        {blogs.map((blog) => (
-          <Link key={blog.slug} to={`/blogs/${blog.slug}`} className="blog-card" data-reveal="1">
-            <span className="text-sm text-gray-500 dark:text-zinc-500 font-iowan">{blog.date}</span>
-            <h2 className="text-lg font-bold font-iowan text-gray-900 dark:text-zinc-100 mt-2 mb-1">{blog.title}</h2>
-            <p className="text-sm text-gray-500 dark:text-zinc-500 font-iowan mb-0">{blog.author}</p>
+    <div className="an-page">
+      <section className="an-wrap an-intro">
+        <div>
+          <div className="an-intro__label">Research</div>
+          <h1>Research notes</h1>
+        </div>
+      </section>
+      <section className="an-wrap an-feature">
+        <div>
+          <span className="an-mono">{formatDate(latest.datePublished)}</span>
+          <h2>{latest.title}</h2>
+          <p>{latest.description}</p>
+          <Link to={`/blogs/${latest.slug}`} className="an-link">Read more ↗</Link>
+        </div>
+        <Link to={`/blogs/${latest.slug}`} className="an-feature__image" aria-label={latest.title}><img src={image.src} alt={image.alt} /></Link>
+      </section>
+      <section className="an-wrap an-all">
+        <h2>All notes</h2>
+        {notes.map((note) => (
+          <Link key={note.slug} to={`/blogs/${note.slug}`} className="an-note-row">
+            <span className="an-mono">{formatDate(note.datePublished)}</span>
+            <strong>{note.title}</strong>
+            <span>{note.note} · {note.byline}</span>
           </Link>
         ))}
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { scrollToSection } from "../smoothScroll";
+import units from "../assets/home/units-2nm.webp";
 import "./Home.css";
+import "./Pages.css";
 
 const CONTACT = "alosh@superfloat.si";
 
@@ -54,63 +56,73 @@ export default function Investors() {
   };
 
   return (
-    <div className="technical-home investors-page">
-      <section className="sf-container investors-hero">
-        <div className="section-label" data-reveal="">INVESTORS</div>
-        <h1 data-reveal="1">Raising $5M to reach <em>first 14 nm silicon.</em></h1>
-        <p className="investors-lede" data-reveal="2">We paid for our first three test chips ourselves, and they taped out on 7 December 2026. The $5M seed, at a $25M pre-money valuation, takes Atreides to measured 14 nm silicon. We take those conversations one investor at a time, and share the data room and terms privately.</p>
-        <a className="sf-button primary" href="#interest" data-reveal="3" onClick={(event) => { event.preventDefault(); scrollToSection("interest"); }}>Register your interest <span>↓</span></a>
-      </section>
-
-      <section className="sf-section sf-container">
-        <div className="section-label" data-reveal="">WHAT WE SHARE AFTER AN INTRO</div>
-        <div className="investors-grid" data-reveal="1">
-          {SHARED.map((item) => <article key={item.title} className="investors-card"><h3>{item.title}</h3><p>{item.detail}</p></article>)}
+    <div className="technical-home investors-page an-page">
+      <section className="an-wrap an-intro">
+        <div>
+          <div className="an-intro__label">Investors</div>
+          <h1>Raising $5M to reach first 14 nm silicon.</h1>
         </div>
+        <a className="an-intro__arrow" href="#interest" aria-label="Register your interest" onClick={(event) => { event.preventDefault(); scrollToSection("interest"); }}>↓</a>
+        <p className="an-intro__lede">We paid for our first three test chips ourselves, and they taped out on 7 December 2026. The $5M seed, at a $25M pre-money valuation, takes Atreides to measured 14 nm silicon. We take those conversations one investor at a time, and share the data room and terms privately.</p>
       </section>
 
-      <section className="sf-section sf-container">
-        <div className="section-label" data-reveal="">THE SEED AND THE ROADMAP</div>
-        <div className="investors-rounds" data-reveal="1">
-          {ROUNDS.map((round) => (
-            <article key={round.title} className={`raise-stage ${round.now ? "is-now" : "is-later"}`}>
-              <div className="raise-stage__top"><span className="raise-stage__when">{round.when}</span>{round.now && <span className="raise-stage__badge">RAISING NOW</span>}</div>
-              <h3>{round.title}</h3>
-              <span className="raise-stage__label">{round.label}</span>
-              {round.amount && <strong className="raise-stage__amount">{round.amount}</strong>}
-              <p>{round.detail}</p>
-            </article>
-          ))}
-        </div>
-        <p className="investors-fine" data-reveal="1">Bootstrapped so far: about $20K from the founders, $15K for the tape-out of the first three test chips and $5K for cloud compute and team. Dates after the seed are targets and plans, not orders.</p>
-      </section>
+      <div className="an-bleed"><img src={units} alt="Sixteen routed matrix units on a predictive 2 nm process" /></div>
 
-      <section className="sf-section sf-container">
-        <div className="section-label" data-reveal="">HOW IT WORKS</div>
-        <ol className="investors-steps" data-reveal="1">
-          {STEPS.map((step) => <li key={step.title}><h3>{step.title}</h3><p>{step.detail}</p></li>)}
-        </ol>
-      </section>
-
-      <section id="interest" className="sf-section sf-container">
-        <div className="section-label" data-reveal="">REGISTER YOUR INTEREST</div>
-        <form className="investors-form" onSubmit={submit} data-reveal="1">
-          <label>Name<input name="name" required autoComplete="name" /></label>
-          <label>Email<input name="email" type="email" required autoComplete="email" /></label>
-          <label>Organisation<input name="organisation" autoComplete="organization" /></label>
-          <label>Country of residence<input name="country" required autoComplete="country-name" /></label>
-          <label>Investor type<select name="type" required defaultValue=""><option value="" disabled>Choose one</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
-          <label>Typical cheque<select name="ticket" required defaultValue=""><option value="" disabled>Choose one</option>{TICKETS.map((t) => <option key={t}>{t}</option>)}</select></label>
-          <fieldset className="investors-form__wide"><legend>Interested in</legend>{INTERESTS.map((i) => <label key={i} className="investors-check"><input type="checkbox" name="interest" value={i} />{i}</label>)}</fieldset>
-          <label className="investors-form__wide">Anything else<textarea name="message" rows="4" /></label>
-          <label className="investors-check investors-form__wide"><input type="checkbox" name="declaration" required />I am an accredited, qualified or professional investor under the rules where I live, or I am writing as a strategic partner.</label>
-          <div className="investors-form__wide investors-form__submit">
-            <button className="sf-button primary" type="submit">Send <span>↗</span></button>
-            <p>{sent ? `Your email app should now be open with your details filled in. If it isn't, write to ${CONTACT}.` : `This opens your email app with your answers, addressed to ${CONTACT}.`}</p>
+      <div className="an-wrap">
+        <section className="an-row">
+          <div className="an-row__label">The seed and the roadmap</div>
+          <div>
+            <div className="investors-rounds">
+              {ROUNDS.map((round) => (
+                <article key={round.title} className={`raise-stage ${round.now ? "is-now" : "is-later"}`}>
+                  <div className="raise-stage__top"><span className="raise-stage__when">{round.when}</span>{round.now && <span className="raise-stage__badge">RAISING NOW</span>}</div>
+                  <h3>{round.title}</h3>
+                  <span className="raise-stage__label">{round.label}</span>
+                  {round.amount && <strong className="raise-stage__amount">{round.amount}</strong>}
+                  <p>{round.detail}</p>
+                </article>
+              ))}
+            </div>
+            <p className="investors-fine">Bootstrapped so far: about $20K from the founders, $15K for the tape-out of the first three test chips and $5K for cloud compute and team. Dates after the seed are targets and plans, not orders.</p>
           </div>
-        </form>
-        <p className="investors-fine investors-legal" data-reveal="1">Nothing on this page is an offer to sell, or a solicitation of an offer to buy, any securities. Any investment in Superfloat is offered only to identified persons, through definitive documents, under the laws that apply to them and to the company.</p>
-      </section>
+        </section>
+
+        <section className="an-row">
+          <div className="an-row__label">What we share after an intro</div>
+          <div className="investors-grid">
+            {SHARED.map((item) => <article key={item.title} className="investors-card"><h3>{item.title}</h3><p>{item.detail}</p></article>)}
+          </div>
+        </section>
+
+        <section className="an-row">
+          <div className="an-row__label">How it works</div>
+          <ol className="investors-steps">
+            {STEPS.map((step) => <li key={step.title}><h3>{step.title}</h3><p>{step.detail}</p></li>)}
+          </ol>
+        </section>
+
+        <section id="interest" className="an-row">
+          <div className="an-row__label">Register your interest</div>
+          <div>
+            <form className="investors-form" onSubmit={submit}>
+              <label>Name<input name="name" required autoComplete="name" /></label>
+              <label>Email<input name="email" type="email" required autoComplete="email" /></label>
+              <label>Organisation<input name="organisation" autoComplete="organization" /></label>
+              <label>Country of residence<input name="country" required autoComplete="country-name" /></label>
+              <label>Investor type<select name="type" required defaultValue=""><option value="" disabled>Choose one</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+              <label>Typical cheque<select name="ticket" required defaultValue=""><option value="" disabled>Choose one</option>{TICKETS.map((t) => <option key={t}>{t}</option>)}</select></label>
+              <fieldset className="investors-form__wide"><legend>Interested in</legend>{INTERESTS.map((i) => <label key={i} className="investors-check"><input type="checkbox" name="interest" value={i} />{i}</label>)}</fieldset>
+              <label className="investors-form__wide">Anything else<textarea name="message" rows="4" /></label>
+              <label className="investors-check investors-form__wide"><input type="checkbox" name="declaration" required />I am an accredited, qualified or professional investor under the rules where I live, or I am writing as a strategic partner.</label>
+              <div className="investors-form__wide investors-form__submit">
+                <button className="sf-button primary" type="submit">Send <span>↗</span></button>
+                <p>{sent ? `Your email app should now be open with your details filled in. If it isn't, write to ${CONTACT}.` : `This opens your email app with your answers, addressed to ${CONTACT}.`}</p>
+              </div>
+            </form>
+            <p className="investors-fine investors-legal">Nothing on this page is an offer to sell, or a solicitation of an offer to buy, any securities. Any investment in Superfloat is offered only to identified persons, through definitive documents, under the laws that apply to them and to the company.</p>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
