@@ -4,9 +4,9 @@ import { jumpToTop, scrollToSection } from "../smoothScroll";
 import { pageMeta } from "../seo";
 
 // New pages start at the top. A nav link followed from another page passes the section it wants in
-// location state, and the home page scrolls to it once rendered.
+// location state, or names it in the hash (/about#team), and the page scrolls to it once rendered.
 export default function RoutePosition() {
-  const { pathname, state } = useLocation();
+  const { pathname, state, hash } = useLocation();
   useLayoutEffect(() => {
     jumpToTop();
     const { title, description } = pageMeta(pathname);
@@ -14,9 +14,10 @@ export default function RoutePosition() {
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
   }, [pathname]);
   useEffect(() => {
-    if (!state?.section) return undefined;
-    const frame = requestAnimationFrame(() => scrollToSection(state.section));
+    const section = state?.section || hash.slice(1);
+    if (!section) return undefined;
+    const frame = requestAnimationFrame(() => scrollToSection(section));
     return () => cancelAnimationFrame(frame);
-  }, [pathname, state]);
+  }, [pathname, state, hash]);
   return null;
 }
