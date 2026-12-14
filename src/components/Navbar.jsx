@@ -53,7 +53,7 @@ export default function Navbar() {
   const toggle = (which) => setOpen(open === which ? null : which);
 
   return (
-    <header className={`an-header ${open ? "is-open" : ""}`}>
+    <header className={`an-header ${onHome ? "" : "an-header--light"} ${open ? "is-open" : ""}`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <nav className="an-nav" aria-label="Main navigation">
         <Link to="/" className="an-brand" aria-label="Superfloat home" onClick={toTop}><Mark />SUPERFLOAT</Link>

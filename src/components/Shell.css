@@ -39,3 +39,6 @@
   .an-panel__about { grid-column:1 / -1; }
   .an-footer__brand { grid-column:1 / -1; }
 }
+
+/* Inner pages are off-white, and the bar follows them. */
+.an-header--light { --sf-bg:#efede8; --sf-ink:#111111; --sf-muted:#55544f; --sf-line:#cfcbc2; border-bottom:1px solid var(--sf-line); }

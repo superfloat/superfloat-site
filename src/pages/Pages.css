@@ -1,0 +1,105 @@
+/* Inner pages, Anduril-style: warm off-white, a small label and a large mixed-case headline, full-bleed silicon,
+   label-left / content-right rows, flat edges, thin rules. The header turns light on these pages (Shell.css). */
+.an-page { --sf-bg:#efede8; --sf-panel:#e5e2db; --sf-ink:#111111; --sf-muted:#55544f; --sf-line:#cfcbc2; --sf-accent:#111111; --sf-signal:#111111;
+  background:var(--sf-bg); color:var(--sf-ink); font-family:var(--sf-sans); }
+.dark .an-page h1,.dark .an-page h2,.dark .an-page h3,.dark .an-page strong,.dark .an-page dt { color:var(--sf-ink); }
+.dark .an-page p,.dark .an-page dd,.dark .an-page li { color:var(--sf-muted); }
+.an-page em { font-style:normal; color:inherit; }
+.an-page .an-wrap { max-width:1440px; margin-inline:auto; padding-inline:40px; box-sizing:border-box; }
+.an-page .an-mono { font-family:var(--sf-mono); font-size:12px; letter-spacing:.06em; }
+
+.an-intro { padding-top:72px; padding-bottom:64px; display:grid; grid-template-columns:1fr auto; align-items:end; gap:40px; }
+.an-intro__label { margin-bottom:22px; font-size:12px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; }
+.dark .an-page .an-intro h1 { margin:0; max-width:980px; font-size:clamp(40px,4.6vw,64px); line-height:1.04; font-weight:500; letter-spacing:-.03em; }
+.an-intro__arrow { font-size:22px; line-height:1; }
+.an-intro__lede { grid-column:1 / -1; max-width:680px; margin:28px 0 0; font-size:17px; line-height:1.6; }
+
+.an-bleed { position:relative; height:clamp(320px,42vw,620px); overflow:hidden; background:#05070c; }
+.an-bleed img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+
+.an-row { display:grid; grid-template-columns:1fr 2fr; gap:40px; padding-top:72px; padding-bottom:72px; border-top:1px solid var(--sf-line); }
+.an-row:first-child { border-top:0; }
+.an-row__label { font-size:12px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; }
+.dark .an-page .an-row__big { margin:0 0 24px; font-size:clamp(26px,2.6vw,38px); line-height:1.15; font-weight:500; letter-spacing:-.02em; color:var(--sf-ink); }
+.an-page .an-row p { margin:0 0 18px; font-size:16px; line-height:1.7; max-width:760px; }
+
+.an-dark { background:#0a0d14; color:#f2f1ec; }
+.dark .an-page .an-dark h2,.dark .an-page .an-dark strong,.dark .an-page .an-dark blockquote { color:#f2f1ec; }
+.dark .an-page .an-dark p,.dark .an-page .an-dark span { color:#a9a8a2; }
+
+.an-statement-band { padding:120px 20px; text-align:center; }
+.dark .an-page .an-statement-band h2 { margin:0; font-size:clamp(44px,6vw,88px); line-height:.95; font-weight:500; letter-spacing:-.035em; text-transform:uppercase; }
+
+/* About */
+.an-page .about-lead { width:auto; max-width:1440px; margin:0 auto; padding:80px 40px; }
+.an-page .about-lead__portrait::before { border-color:#2a2f3a; }
+.an-page .about-lead__by { border-left-color:#f2f1ec; }
+.an-page .about-lead__mark { fill:#f2f1ec; }
+.an-page .about-story__figure img,.an-page .about-person__photo { border-radius:0; border:0; }
+.an-page .about-story__figure { margin:32px 0 0; max-width:640px; }
+.an-page .about-story__figure figcaption { color:var(--sf-muted); }
+.an-page .about-person__photo { background:#0e1118; }
+.an-page .about-person:hover .about-person__photo { box-shadow:none; }
+.an-page .about-person h3 span { color:var(--sf-muted); }
+.an-page .about-team__grid { margin-top:8px; }
+.an-page .about-money__rounds li.is-now .about-money__amount { color:var(--sf-ink); text-decoration:underline; text-underline-offset:6px; }
+.an-page .about-faq__list > div { border-color:var(--sf-line); }
+.an-page .about-faq__more { color:var(--sf-ink); }
+.an-page .sf-button.primary,.an-page .an-outline-dark { display:inline-flex; align-items:center; gap:14px; padding:14px 22px; border:1px solid var(--sf-ink); border-radius:0; background:transparent; color:var(--sf-ink); font-size:14px; font-weight:500; text-decoration:none; }
+.an-page .sf-button.primary:hover,.an-page .an-outline-dark:hover { background:var(--sf-ink); color:var(--sf-bg); transform:none; }
+
+/* Investors */
+.an-page .investors-card,.an-page .investors-steps li,.an-page .raise-stage,.an-page .investors-form { border-radius:0; background:transparent; box-shadow:none; }
+.an-page .investors-card,.an-page .investors-steps li { border:0; border-top:1px solid var(--sf-ink); padding:18px 0 0; }
+.an-page .raise-stage { border:1px solid var(--sf-line); }
+.an-page .raise-stage.is-now { background:#111; border-color:#111; }
+.dark .an-page .raise-stage.is-now h3,.dark .an-page .raise-stage.is-now p,.dark .an-page .raise-stage.is-now span,.dark .an-page .raise-stage.is-now strong { color:#f2f1ec; }
+.an-page .raise-stage__badge { border-radius:0; background:#f2f1ec; color:#111; }
+.an-page .investors-form { border:0; padding:0; }
+.an-page .investors-form input:not([type=checkbox]),.an-page .investors-form select,.an-page .investors-form textarea { border:0; border-bottom:1px solid var(--sf-ink); border-radius:0; background:transparent; color:var(--sf-ink); padding:12px 0; }
+.an-page .investors-form label,.an-page .investors-form legend { color:var(--sf-muted); }
+.dark .an-page .investors-form .investors-check { color:var(--sf-ink); }
+.an-page .investors-check input { accent-color:#111; }
+
+/* Research list */
+.an-feature { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; padding-bottom:96px; }
+.dark .an-page .an-feature h2 { margin:14px 0 24px; font-size:clamp(30px,3vw,42px); line-height:1.08; font-weight:500; letter-spacing:-.02em; }
+.an-feature p { margin:0 0 28px; font-size:16px; line-height:1.6; }
+.an-feature__image { position:relative; aspect-ratio:4 / 3; overflow:hidden; background:#0b0e16; }
+.an-feature__image img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.an-link { color:var(--sf-ink); font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+.an-all { border-top:1px solid var(--sf-line); padding-top:28px; padding-bottom:120px; }
+.dark .an-page .an-all h2 { margin:0 0 28px; font-size:36px; font-weight:500; letter-spacing:-.02em; }
+.an-note-row { display:grid; grid-template-columns:160px 1fr 260px; gap:32px; align-items:baseline; padding:24px 0; border-top:1px solid var(--sf-line); color:var(--sf-ink); text-decoration:none; }
+.an-note-row:last-child { border-bottom:1px solid var(--sf-line); }
+.an-note-row strong { font-size:22px; font-weight:500; line-height:1.2; }
+.an-note-row:hover strong { text-decoration:underline; text-underline-offset:5px; }
+.an-note-row span { color:var(--sf-muted); font-size:14px; }
+
+/* Research note */
+.an-article-head { padding-top:72px; padding-bottom:40px; }
+.dark .an-page .an-article-head h1 { margin:0 0 28px; max-width:1000px; font-size:clamp(34px,4vw,56px); line-height:1.06; font-weight:500; letter-spacing:-.03em; }
+.an-article-head .an-mono { display:block; margin-bottom:6px; }
+.an-article-body { display:grid; grid-template-columns:1fr 2fr; gap:40px; padding-top:56px; padding-bottom:120px; border-top:1px solid var(--sf-line); margin-top:56px; }
+.an-article-aside { position:sticky; top:96px; align-self:start; display:grid; gap:18px; font-size:14px; line-height:1.5; }
+.an-article-aside a { color:var(--sf-ink); }
+.an-page .research-article { max-width:760px; padding:0; margin:0; }
+.an-page .research-article h2 { font-size:24px; margin:44px 0 14px; }
+.an-page .research-article a { color:var(--sf-ink); }
+.an-page .research-article pre { border-radius:0; background:#111; color:#f2f1ec; border:0; }
+.an-page .article-note { border-radius:0; border-left-color:var(--sf-ink); background:var(--sf-panel); }
+
+@media(max-width:900px) {
+  .an-page .an-wrap { padding-inline:20px; }
+  .an-row,.an-feature,.an-article-body { grid-template-columns:1fr; gap:20px; }
+  .an-row { padding-top:48px; padding-bottom:48px; }
+  .an-note-row { grid-template-columns:1fr; gap:6px; }
+  .an-article-aside { position:static; }
+  .an-page .about-lead { padding:56px 20px; }
+  .an-intro { padding-top:48px; padding-bottom:40px; }
+}
+.an-page .investors-grid,.an-page .investors-steps,.an-page .investors-rounds { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:0; }
+@media(max-width:760px) { .an-page .investors-grid,.an-page .investors-steps,.an-page .investors-rounds { grid-template-columns:1fr; } }
+.dark .an-page .raise-stage.is-now .raise-stage__badge { color:#111; }
+.an-article-body > *,.an-row > * { min-width:0; }
+.an-page .research-article pre { overflow-x:auto; }
