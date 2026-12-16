@@ -91,12 +91,10 @@ const SCENES = {
       return on ? (head - x < 0.12 && reveal < 1 ? 1 : 0.62) : 0;
     };
   },
-  // Chase camera low behind a jet's tail at speed: the fin fills the left, the fuselage runs to the nose
-  // at upper right, both afterburners fire at the camera, and wingmen pull contrails across the sky.
+  // Chase camera low behind a fighter's tail, after a reference clip: the jet holds still in frame
+  // (faceted, like a low-poly model) while the sky rolls behind it, wingmen pull contrails overhead,
+  // and both afterburners fire toward the camera. Coordinates are in display heights, origin top left.
   defence: (t, a) => {
-    const sx = a / 1.82; // the scene is drawn for a 1.82:1 display; stretch x to fit others
-    const shake = [0.004 * Math.sin(t * 53), 0.004 * Math.sin(t * 41 + 1)];
-    const J = (pts) => pts.map(([px, py]) => [px * sx + shake[0], py + shake[1]]);
     const polyHit = (x, y, pts) => {
       let inside = false, edge = 9;
       for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -106,69 +104,74 @@ const SCENES = {
       }
       return inside ? edge : -1;
     };
-    const wing = J([[0.5, 0.6], [1.0, 0.62], [1.82, 0.86], [1.82, 1], [0.55, 1]]);
-    const body = J([[0.04, 0.55], [0.55, 0.42], [1.05, 0.36], [1.24, 0.38], [1.3, 0.43], [1.14, 0.5], [0.7, 0.7], [0.42, 1], [0, 1], [0, 0.62]]);
-    const spine = J([[0.4, 0.47], [1.1, 0.37]]);
-    const canopy = J([[1.04, 0.37], [1.18, 0.355], [1.26, 0.39], [1.12, 0.41]]);
-    const fin = J([[0.03, 0.06], [0.2, 0.0], [0.45, 0.52], [0.36, 0.6], [0.1, 0.62]]);
-    const finPanel = J([[0.08, 0.14], [0.19, 0.1], [0.28, 0.32], [0.13, 0.36]]);
-    const nozzles = [[0.27 * sx, 0.69, 0.075], [0.47 * sx, 0.82, 0.08]].map(([x, y, r]) => [x + shake[0], y + shake[1], r]);
-    const flick = 0.85 + 0.15 * Math.sin(t * 47) * Math.sin(t * 29);
-    const vx = 1.55 * sx, vy = 0.22; // heading
-    const mates = [
-      { x: 1.22 * sx + 0.03 * Math.sin(t * 0.8), y: 0.13 + 0.02 * Math.sin(t * 1.1), s: 0.07, bank: 0.4 },
-      { x: 1.55 * sx + 0.02 * Math.sin(t * 0.9 + 2), y: 0.3 + 0.02 * Math.sin(t * 0.7), s: 0.09, bank: -0.3 },
-      { x: 1.12 * sx + 0.025 * Math.sin(t * 1.2 + 1), y: 0.22 + 0.015 * Math.sin(t), s: 0.055, bank: 0.1 },
+    const ox = Math.max(0, (a - 1.82) / 2) + 0.004 * Math.sin(t * 53), oy = 0.004 * Math.sin(t * 41);
+    // traced from the reference frame (4:3, in frame heights); the wing runs on past its right edge
+    const F = (pts) => pts.map(([px, py]) => [px * 0.86 + ox + 0.03, py * 0.86 + oy]);
+    const facets = [
+      [F([[0, 0.55], [0.14, 0.57], [0.14, 0.7], [0, 0.73]]), 0.3], // far wing, off to the left
+      [F([[0.4, 0.76], [0.78, 0.62], [1.2, 0.68], [0.85, 1.1], [0.45, 1.1]]), 0.22], // belly
+      [F([[0.72, 0.76], [1.2, 0.68], [1.95, 1.12], [0.85, 1.12]]), 0.36], // main wing
+      [F([[1.2, 0.68], [1.26, 0.68], [1.95, 1.06], [1.95, 1.12]]), 0.8], // wing leading edge
+      [F([[0.06, 0.66], [0.62, 0.74], [0.74, 1.1], [0.02, 1.1]]), 0.14], // engine nacelles
+      [F([[0.58, 0.62], [0.88, 0.53], [1.04, 0.52], [1.2, 0.68], [0.78, 0.62]]), 0.52], // spine
+      [F([[0.98, 0.53], [1.06, 0.47], [1.15, 0.49], [1.22, 0.6], [1.2, 0.68], [1.04, 0.52]]), 0.7], // canopy hump
+      [F([[1.07, 0.48], [1.14, 0.5], [1.1, 0.52]]), 1], // canopy glint
+      [F([[0.09, 0.03], [0.42, 0.1], [0.74, 0.72], [0.5, 0.8], [0.12, 0.8]]), 0.4], // fin, shadow side
+      [F([[0.09, 0.03], [0.34, 0.08], [0.6, 0.76], [0.5, 0.8], [0.12, 0.8]]), 0.72], // fin, lit side
     ];
+    const nozzles = F([[0.22, 0.84], [0.56, 0.99]]).map(([x, y], i) => [x, y, (i ? 0.15 : 0.13) * 0.86]);
+    const flick = 0.85 + 0.15 * Math.sin(t * 47) * Math.sin(t * 29);
+    // the sky rolls about a point above the nose
+    const roll = t * 0.35, cr = Math.cos(roll), sr = Math.sin(roll);
+    const pcx = a * 0.62, pcy = 0.25;
+    const mates = [0, 1, 2].map((i) => {
+      const ph = frac(t / 5 + i * 0.37);
+      return { x: lerp(-0.5, 0.6, ph) + i * 0.18, y: lerp(0.35, -0.45, ph) - i * 0.12, s: 0.15 - i * 0.03, dir: -0.9 + i * 0.25 };
+    });
     return (x, y) => {
+      // sky in the rolling frame
+      const dx = x - pcx, dy = y - pcy;
+      const sx = dx * cr + dy * sr, sy = -dx * sr + dy * cr;
       let k = 0;
-      // clouds sweeping past, low in the frame
-      const cx = x * 2.4 + t * 2.2, cy = y * 2.4 - t * 0.9;
-      const n = Math.sin(cx) * Math.sin(cy * 1.3 + Math.sin(cx * 0.7)) + 0.6 * Math.sin(cx * 2.3 + cy * 1.7);
-      if (n > 0.95) k = 0.16 + 0.2 * clamp(n - 0.95);
-      // speed streaks out of the heading
-      const dx = x - vx, dy = y - vy, r = Math.hypot(dx, dy);
-      const ang = (Math.atan2(dy, dx) / 6.2832 + 1) % 1, bin = Math.floor(ang * 110);
-      if (r > 0.12 && Math.abs(ang - (bin + 0.5) / 110) * 6.2832 * r < 0.0045 && hash(bin) > 0.45) {
-        const head = frac(t * (0.9 + hash(bin + 3)) + hash(bin + 9)) * 1.8;
-        if (r < head && r > head - 0.3) k = Math.max(k, 0.6 * (1 - (head - r) / 0.3));
-      }
-      // wingmen and contrails
+      const n = Math.sin(sx * 5.1 + 1.3) * Math.sin(sy * 4.3 - 0.7) + 0.55 * Math.sin(sx * 11.7 - sy * 8.9) + 0.3 * Math.sin(sx * 23 + sy * 19);
+      if (n > 0.95) k = n > 1.3 ? 0.75 : 0.32;
       for (const m of mates) {
-        const cb = Math.cos(m.bank), sb = Math.sin(m.bank);
-        const lx = ((x - m.x) * cb + (y - m.y) * sb) / m.s, ly = (-(x - m.x) * sb + (y - m.y) * cb) / m.s;
-        const delta = ly > -0.5 && ly < 0.35 && Math.abs(lx) < 0.12 + (ly + 0.5) * 1.1;
-        const tails = ly > 0.15 && ly < 0.5 && Math.abs(Math.abs(lx) - 0.28) < 0.1;
-        if (delta || tails) k = Math.max(k, delta && ly > 0.25 ? 1 : 0.8);
-        for (const side of [-0.18, 0.18]) if (Math.hypot(lx - side, ly - 0.38) < 0.1) k = 1;
-        if (ly > 0.5 && ly < 14) {
-          const curve = lx - 0.015 * (ly - 0.5) ** 2 * Math.sign(m.bank || 1);
-          if (Math.abs(Math.abs(curve) - 0.3) < 0.05 + ly * 0.004) k = Math.max(k, 0.55 * (1 - ly / 14));
+        const c = Math.cos(m.dir), sn = Math.sin(m.dir);
+        const lx = ((sx - m.x) * c + (sy - m.y) * sn) / m.s, ly = (-(sx - m.x) * sn + (sy - m.y) * c) / m.s;
+        // contrails behind each wingtip, curving with the roll
+        if (ly > 0.5 && ly < 9 && Math.abs(Math.abs(lx + 0.04 * (ly - 0.5) ** 1.5) - 0.42) < 0.05 + ly * 0.004) k = Math.max(k, 0.6 * (1 - ly / 9));
+        if (Math.abs(lx) < 1.1 && Math.abs(ly) < 0.8) {
+          // a small fighter seen from below: dark body, white outline, two lit nozzles
+          const shape = (qx, qy) => {
+            const ax = Math.abs(qx);
+            return (ax < 0.07 && qy > -0.6 && qy < 0.5) ||
+              (qy > -0.2 && qy < 0.2 && ax < 0.08 + (qy + 0.2) * 1.6 && ax < 0.55) ||
+              (qy > 0.28 && qy < 0.5 && ax < 0.08 + (qy - 0.28) * 1.1);
+          };
+          if (shape(lx, ly)) k = 0.95;
+          for (const side of [-0.05, 0.05]) if (Math.hypot(lx - side, ly - 0.52) < 0.06) k = 1;
         }
       }
-      // our jet
-      const hw = polyHit(x, y, wing);
-      if (hw >= 0) k = hw < 0.012 ? 1 : frac((x - y * 0.4) * 9) < 0.05 ? 0.5 : 0.24;
-      const hb = polyHit(x, y, body);
-      if (hb >= 0) k = hb < 0.012 ? 1 : seg(x, y, ...spine[0], ...spine[1]) < 0.006 ? 0.9 : 0.16 + 0.12 * (1 - y);
-      const hc = polyHit(x, y, canopy);
-      if (hc >= 0) k = hc < 0.01 ? 1 : 0.75;
-      const hf = polyHit(x, y, fin);
-      if (hf >= 0) k = hf < 0.013 ? 1 : polyHit(x, y, finPanel) >= 0 ? 0.5 : 0.32;
-      // nozzles and plumes toward the lower left
+      // the jet
+      for (const [pts, shade] of facets) {
+        const e = polyHit(x, y, pts);
+        if (e >= 0) k = e < 0.01 ? 0 : shade; // dark seams between facets
+      }
       for (const [nx, ny, nr] of nozzles) {
-        const d = Math.hypot(x - nx, y - ny);
-        if (d < nr) k = d > nr * 0.82 ? 1 : d < nr * 0.62 * flick ? 1 : 0.3;
-        const ux = -0.45, uy = 0.89; // plume direction
-        const along = (x - nx) * ux + (y - ny) * uy, across = Math.abs((x - nx) * uy - (y - ny) * ux);
-        if (along > nr * 0.2 && along < 0.62) {
-          const w = nr * 0.85 + along * 0.32;
-          const ragged = w * (0.85 + 0.15 * Math.sin(along * 70 - t * 50 + nx * 40));
+        const ddx = x - nx, ddy = y - ny;
+        // octagonal housing
+        const oct = Math.max(Math.abs(ddx), Math.abs(ddy), (Math.abs(ddx) + Math.abs(ddy)) * 0.7071);
+        if (oct < nr) k = oct > nr * 0.88 ? 0.95 : oct > nr * 0.62 ? 0.04 : oct > nr * 0.54 ? 0.95 : 1;
+        // plume toward the lower left
+        const ux = -0.75, uy = 0.66;
+        const along = ddx * ux + ddy * uy, across = Math.abs(ddx * uy - ddy * ux);
+        if (along > nr * 0.3 && along < 0.6) {
+          const w = nr * 0.45 + along * 0.16;
+          const ragged = w * (0.88 + 0.12 * Math.sin(along * 60 - t * 55 + nx * 30));
           if (across < ragged) {
-            const fade = 1 - along / 0.62;
-            const core = across < w * 0.42 && along < 0.42 * flick;
-            const diamond = 0.5 + 0.5 * Math.cos(along * 42 - t * 38);
-            k = core ? 1 : Math.max(k === 1 ? 0.3 : k, clamp(fade * (diamond > 0.55 ? 1.1 : 0.5)));
+            const core = across < w * 0.5 && along < 0.36 * flick;
+            const band = 0.5 + 0.5 * Math.cos(along * 30 - t * 34);
+            k = core ? 1 : Math.max(k * 0.3, clamp((1 - along / 0.6) * (band > 0.5 ? 1.05 : 0.55)));
           }
         }
       }
