@@ -1,94 +1,223 @@
 import { useEffect, useRef, useState } from "react";
 
-// "Solving x for y". Hover (or tap) a letter and it becomes a small dot-matrix display cycling through
-// what we solve (x) or who it is for (y). Every picture is one brightness field over a grid of dots,
-// so they share one look: the field for each concept is a function of position (u, v in 0..1) and time.
-const gauss = (d, w) => Math.exp(-(d * d) / (w * w));
-const segDist = (u, v, ax, ay, bx, by) => {
-  const dx = bx - ax, dy = by - ay;
-  const k = Math.max(0, Math.min(1, ((u - ax) * dx + (v - ay) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(u - (ax + k * dx), v - (ay + k * dy));
-};
-const frac = (x) => x - Math.floor(x);
+// "Solving x for y". Hover (or tap) a letter and it becomes a small pixel display cycling through what we
+// solve (x) or who it is for (y). Each scene is a brightness field rendered on a fine pixel grid with an
+// ordered (Bayer) dither, so soft edges and fills come out as pixel texture. A scene is built once per frame
+// from (t, a), time in seconds and the display's aspect ratio, and returns a function of pixel position:
+// x in 0..a across, y in 0..1 down.
 
-const FIELDS = {
-  // a single pulse crossing between two endpoints
-  latency: (u, v, t) => {
-    const c = frac(t * 0.55) * 1.2 - 0.1;
-    const line = gauss(v - 0.5, 0.035) * 0.28 * (u > 0.12 && u < 0.88 ? 1 : 0);
-    const ends = gauss(Math.hypot(u - 0.12, (v - 0.5) * 0.55), 0.03) + gauss(Math.hypot(u - 0.88, (v - 0.5) * 0.55), 0.03);
-    const d = c - u;
-    const tail = d > 0 && d < 0.3 ? (1 - d / 0.3) * gauss(v - 0.5, 0.05) * 0.8 : 0;
-    return Math.max(line, ends, tail, gauss(u - c, 0.03) * gauss(v - 0.5, 0.12));
+const g = (d, w) => Math.exp(-(d * d) / (w * w));
+const frac = (x) => x - Math.floor(x);
+const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
+const ease = (x) => { const k = clamp(x); return k * k * (3 - 2 * k); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const hash = (n) => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453);
+const seg = (x, y, ax, ay, bx, by) => {
+  const dx = bx - ax, dy = by - ay;
+  const k = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
+  return Math.hypot(x - (ax + k * dx), y - (ay + k * dy));
+};
+const inRect = (x, y, x0, y0, x1, y1) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+const rectEdge = (x, y, x0, y0, x1, y1, w) =>
+  inRect(x, y, x0 - w, y0 - w, x1 + w, y1 + w) && !inRect(x, y, x0 + w, y0 + w, x1 - w, y1 - w);
+const brackets = (x, y, cx, cy, hw, hh, arm, w) => {
+  const dx = Math.abs(x - cx), dy = Math.abs(y - cy);
+  const onV = Math.abs(dx - hw) < w && dy <= hh + w && dy >= hh - arm;
+  const onH = Math.abs(dy - hh) < w && dx <= hw + w && dx >= hw - arm;
+  return onV || onH;
+};
+
+const SCENES = {
+  // Oscilloscope: an input pulse and the response, the gap between them closing.
+  latency: (t, a) => {
+    const p = frac(t / 4.2);
+    const gap = lerp(a * 0.62, a * 0.1, ease((p - 0.12) / 0.55));
+    const x0 = a * 0.12, w = a * 0.045, hi = 0.28, lo = 0.6;
+    const edges = [x0, x0 + w, x0 + gap, x0 + gap + w];
+    return (x, y) => {
+      const grid = (frac(x / (a * 0.1)) < 0.03 || frac(y / 0.125) < 0.04) && frac((x + y) * 40) < 0.5 ? 0.2 : 0;
+      const up = (x > edges[0] && x < edges[1]) || (x > edges[2] && x < edges[3]);
+      const trace = g(y - (up ? hi : lo), 0.018);
+      let vert = 0;
+      for (const e of edges) if (Math.abs(x - e) < 0.009 && y > hi && y < lo) vert = 1;
+      const fill = up && y > hi && y < lo ? 0.3 : 0;
+      const by = 0.82;
+      const bracket = (Math.abs(y - by) < 0.01 && x > x0 + w && x < x0 + gap) || ((Math.abs(x - x0 - w) < 0.008 || Math.abs(x - x0 - gap) < 0.008) && Math.abs(y - by) < 0.05) ? 0.85 : 0;
+      return Math.max(grid, trace, vert, fill, bracket);
+    };
   },
-  // a spectrum whose envelope settles to half
-  power: (u, v, t) => {
-    const a = 0.72 - 0.36 * (0.5 - 0.5 * Math.cos(Math.min(1, frac(t / 3.2) * 1.6) * Math.PI));
-    const h = a * (0.45 + 0.55 * Math.abs(Math.sin(u * 23 + t * 1.3) * Math.cos(u * 7 - t * 0.6)));
-    return Math.abs(v - 0.5) < h / 2 ? 0.95 : 0;
+  // A dense spectrum whose energy settles to half, under the old ceiling.
+  power: (t) => {
+    const p = frac(t / 5);
+    const amp = lerp(0.36, 0.18, ease((p - 0.15) / 0.3) - ease((p - 0.85) / 0.15));
+    return (x, y) => {
+      const s = 0.55 + 0.45 * Math.abs(Math.sin(x * 9.1 + t * 2.1) * Math.cos(x * 3.3 - t * 0.9) + 0.35 * Math.sin(x * 27 - t * 3.7));
+      const h = amp * clamp(s);
+      const d = Math.abs(y - 0.5);
+      const body = d < h ? 0.25 + 0.75 * (d / h) ** 3 : 0;
+      const ceiling = Math.abs(d - 0.36) < 0.008 && frac(x * 14) < 0.5 ? 0.6 : 0;
+      return Math.max(body, ceiling, g(y - 0.5, 0.006) * 0.4);
+    };
   },
-  // a fast carrier
-  speed: (u, v, t) => {
-    const y = 0.5 + 0.28 * Math.sin((u * 5 - t * 2.4) * Math.PI * 2) * (0.35 + 0.65 * u);
-    return gauss(v - y, 0.05);
+  // Warp: streaks leaving the centre, longer and brighter as they speed up.
+  speed: (t, a) => {
+    const N = 140, cx = a / 2, cy = 0.5;
+    return (x, y) => {
+      const dx = x - cx, dy = y - cy;
+      const r = Math.hypot(dx, dy);
+      const ang = (Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1;
+      const b = Math.floor(ang * N);
+      if (Math.abs(ang - (b + 0.5) / N) * Math.PI * 2 * r > 0.006 + r * 0.004) return 0;
+      const head = frac(t * (0.35 + hash(b) * 0.5) + hash(b + 7)) ** 2 * 1.2;
+      const len = 0.03 + head * 0.35;
+      if (r > head || r < head - len || r < 0.04) return 0;
+      return (0.3 + 0.7 * (1 - (head - r) / len)) * clamp(head * 2.2);
+    };
   },
-  // tokens streaming out, row by row
-  tokens: (u, v, t) => {
-    const row = Math.floor(v * 7);
-    if (row % 2 === 0) return 0;
-    const speed = 0.25 + ((row * 37) % 5) * 0.09;
-    const x = frac(u * 3.2 + t * speed + row * 0.37);
-    return x < 0.18 + ((row * 13) % 4) * 0.06 ? 0.95 : 0;
+  // Tokens written line by line, fast, scrolling up.
+  tokens: (t, a) => {
+    const rows = 9, s = t * 2.6;
+    return (x, y) => {
+      const fy = y * rows + frac(s);
+      const line = Math.floor(fy) + Math.floor(s);
+      const ly = frac(fy);
+      if (ly < 0.3 || ly > 0.72) return 0;
+      const reveal = clamp(s - (line - rows + 1));
+      const head = reveal * a * 0.94 + a * 0.03;
+      if (x < a * 0.03 || x > head + 0.03) return 0;
+      if (x > head) return reveal < 1 ? 1 : 0;
+      const slot = Math.floor(x / 0.11 + hash(line) * 3);
+      const on = frac(x / 0.11 + hash(line) * 3) < 0.25 + 0.6 * hash(slot * 13.7 + line);
+      return on ? (head - x < 0.12 && reveal < 1 ? 1 : 0.62) : 0;
+    };
   },
-  // a delta wing on a climbing path, with its trail
-  jets: (u, v, t) => {
-    const p = frac(t / 2.6) * 1.4 - 0.2;
-    const cx = p, cy = 0.7 - p * 0.4;
-    const lu = (u - cx) * 1, lv = (v - cy) * 1.8;
-    const wing = lu < 0.04 && lu > -0.12 && Math.abs(lv) < (lu + 0.12) * 1.1 ? 1 : 0;
-    const trail = u < cx - 0.1 && u > cx - 0.6 ? gauss(v - (0.7 - (u + 0.06) * 0.4), 0.03) * (1 - (cx - u) / 0.6) * 0.7 : 0;
-    return Math.max(wing, trail);
+  // Radar sweep with contacts, and a lock closing on one of them.
+  defence: (t, a) => {
+    const cx = a / 2, cy = 0.5, R = 0.44, phi = t * 2.1;
+    const contacts = [[0.2, -0.17], [-0.24, 0.12], [0.08, 0.27], [-0.1, -0.31]];
+    const lock = frac(t / 3.6);
+    const half = lerp(0.14, 0.045, ease(lock / 0.6));
+    return (x, y) => {
+      const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
+      let k = 0;
+      const [lx, ly] = contacts[0];
+      if (brackets(dx, dy, lx, ly, half, half, half * 0.45, 0.008)) k = lock > 0.6 && frac(t * 4) < 0.5 ? 1 : 0.85;
+      if (r > R + 0.01) return k;
+      const ang = Math.atan2(dy, dx);
+      const behind = ((phi - ang) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      k = Math.max(k, Math.exp(-behind * 1.5) * 0.65);
+      k = Math.max(k, g(r - R, 0.006), g(r - R * 0.66, 0.005) * 0.45, g(r - R * 0.33, 0.005) * 0.45);
+      if ((Math.abs(dx) < 0.004 || Math.abs(dy) < 0.004) && frac(r * 30) < 0.5) k = Math.max(k, 0.35);
+      for (const [px, py] of contacts) {
+        const since = ((phi - Math.atan2(py, px)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        k = Math.max(k, g(Math.hypot(dx - px, dy - py), 0.022) * (0.25 + 0.75 * Math.exp(-since * 0.7)));
+      }
+      return k;
+    };
   },
-  // a road running to its vanishing point
-  vehicles: (u, v, t) => {
-    if (v < 0.22) return 0;
-    const depth = (v - 0.22) / 0.78;
-    const edge = (x) => gauss(u - (0.5 + x * depth), 0.02);
-    const z = 1 / (depth + 0.05);
-    const dash = frac(z * 0.35 - t * 1.6) < 0.5 ? gauss(u - 0.5, 0.012 + 0.01 * depth) : 0;
-    return Math.max(edge(-0.46) * 0.8, edge(0.46) * 0.8, dash);
+  // A road in perspective, the car ahead seen from behind and tracked.
+  vehicles: (t, a) => {
+    const h = 0.26, cx = a / 2;
+    const zc = 1.45 + 0.35 * Math.sin(t * 0.9);
+    const vc = h + 0.7 / zc;
+    const sc = (vc - h) / (1 - h);
+    const drift = 0.05 * Math.sin(t * 0.7);
+    const ccx = cx + drift * sc;
+    const W = a * 0.36 * sc, H = 0.42 * sc;
+    const top = vc - H;
+    return (x, y) => {
+      if (y < h) return Math.abs(y - h) < 0.006 ? 0.5 : 0;
+      const depth = (y - h) / (1 - h);
+      const z = 0.7 / (y - h);
+      const half = a * 0.62 * depth;
+      const px = Math.abs(x - cx - drift * depth);
+      const move = frac(z * 0.8 - t * 2.6);
+      let k = 0;
+      if (Math.abs(px - half) < 0.008 + 0.012 * depth) k = 0.95;
+      if (Math.abs(px - half * 0.34) < 0.006 + 0.01 * depth && move < 0.45) k = 0.85;
+      if (px < half && move < 0.05) k = Math.max(k, 0.12);
+      // car: cabin, body, lights, bumper, wheels
+      const rx = x - ccx, ax = Math.abs(rx);
+      if (y > top && y < vc) {
+        const fy = (y - top) / H;
+        if (fy < 0.4) { if (ax < W * (0.3 + 0.12 * fy / 0.4)) k = fy > 0.1 && ax < W * 0.34 - 0.012 ? 0.3 : 0.95; }
+        else if (fy < 0.85) { if (ax < W / 2) k = fy > 0.52 && fy < 0.66 && ax > W * 0.3 ? 1 : 0.7; }
+        else if (ax > W * 0.3 && ax < W * 0.46) k = 1;
+      }
+      if (brackets(x, y, ccx, top + H / 2, W / 2 + 0.05, H / 2 + 0.05, 0.05, 0.008)) k = 1;
+      return k;
+    };
   },
-  // a sweep finding a contact
-  defence: (u, v, t) => {
-    const x = (u - 0.5) * 1.9, y = v - 0.5;
-    const r = Math.hypot(x, y);
-    if (r > 0.46) return 0;
-    const ang = Math.atan2(y, x);
-    const sweep = frac((t * 0.45) - (ang / (Math.PI * 2)));
-    const trail = Math.max(0, 1 - sweep / 0.28) * 0.85;
-    const rings = Math.max(gauss(r - 0.44, 0.012), gauss(r - 0.27, 0.012)) * 0.4;
-    const blipAge = frac(t * 0.45 - 0.62);
-    const blip = gauss(Math.hypot(x - 0.18, y + 0.16), 0.035) * (blipAge < 0.5 ? 1 - blipAge * 2 : 0);
-    return Math.max(trail * (r > 0.02 ? 1 : 0), rings, blip);
+  // A price trace scrolling with its fill, and the book on the right.
+  trading: (t, a) => {
+    const headX = a * 0.72;
+    const price = (wx) => 0.5 + 0.16 * Math.sin(wx * 4.1) + 0.08 * Math.sin(wx * 11.3 + 1) + 0.035 * Math.sin(wx * 29.7) + 0.015 * Math.sin(wx * 71);
+    const shift = t * 0.35;
+    const last = price(headX + shift);
+    const tick = Math.floor(t * 6);
+    return (x, y) => {
+      let k = frac(y / 0.125) < 0.04 && frac(x * 30) < 0.4 ? 0.16 : 0;
+      if (x <= headX) {
+        const p = price(x + shift);
+        if (y > p) k = Math.max(k, 0.32 * (1 - (y - p) / (1 - p + 0.001)) * clamp(x / 0.3));
+        if (Math.abs(y - p) < 0.014) k = 1;
+      } else if (x < headX + 0.06) {
+        if (Math.abs(y - last) < 0.006) k = 0.8;
+      } else {
+        const lvl = Math.round((y - last) / 0.035);
+        if (lvl !== 0 && Math.abs(y - (last + lvl * 0.035)) < 0.012) {
+          const size = (0.15 + 0.6 * hash(lvl * 3.1 + tick * 0.37) * Math.exp(-Math.abs(lvl) * 0.1)) * (a - headX - 0.08);
+          if (x - headX - 0.08 < size) k = lvl > 0 ? 0.95 : 0.45;
+        }
+      }
+      return Math.max(k, g(Math.hypot(x - headX, y - last), 0.024) * (0.7 + 0.3 * Math.sin(t * 9)));
+    };
   },
-  // a price trace being written
-  trading: (u, v, t) => {
-    const head = frac(t / 3) * 1.15;
-    if (u > head) return gauss(v - 0.5, 0.01) * 0.15;
-    const y = 0.5 + 0.18 * Math.sin(u * 9 + 1.3) + 0.1 * Math.sin(u * 23 - 0.4) + 0.05 * Math.sin(u * 61);
-    return Math.max(gauss(v - y, 0.035), gauss(Math.hypot(u - head, v - y), 0.03));
-  },
-  // a two-link arm reaching
-  robots: (u, v, t) => {
-    const x = u * 1.9, y = v;
-    const a1 = -Math.PI / 2 + 0.55 * Math.sin(t * 1.1);
-    const a2 = a1 + 1.2 + 0.7 * Math.sin(t * 1.1 + 1.2);
-    const bx = 0.95, by = 0.9;
-    const jx = bx + 0.42 * Math.cos(a1), jy = by + 0.42 * Math.sin(a1);
-    const ex = jx + 0.38 * Math.cos(a2), ey = jy + 0.38 * Math.sin(a2);
-    const d = Math.min(segDist(x, y, bx, by, jx, jy), segDist(x, y, jx, jy, ex, ey));
-    const joints = Math.max(gauss(Math.hypot(x - jx, y - jy), 0.04), gauss(Math.hypot(x - ex, y - ey), 0.035));
-    return Math.max(gauss(d, 0.03), joints, gauss(y - 0.92, 0.012) * (Math.abs(x - 0.95) < 0.3 ? 0.6 : 0));
+  // A two-link arm picking boxes off a conveyor and placing them.
+  industrial: (t, a) => {
+    const p = frac(t / 3.2);
+    const base = [a * 0.85, 0.92], L1 = 0.56, L2 = 0.54;
+    const pick = [a * 0.36, 0.58], pickUp = [a * 0.36, 0.36], drop = [a * 0.62, 0.5];
+    let tgt;
+    if (p < 0.3) tgt = [lerp(drop[0], pickUp[0], ease(p / 0.3)), lerp(drop[1], pickUp[1], ease(p / 0.3))];
+    else if (p < 0.4) tgt = [pick[0], lerp(pickUp[1], pick[1], ease((p - 0.3) / 0.1))];
+    else if (p < 0.5) tgt = [pick[0], lerp(pick[1], pickUp[1], ease((p - 0.4) / 0.1))];
+    else if (p < 0.8) tgt = [lerp(pickUp[0], drop[0], ease((p - 0.5) / 0.3)), lerp(pickUp[1], drop[1], ease((p - 0.5) / 0.3))];
+    else tgt = drop;
+    const dx = tgt[0] - base[0], dy = tgt[1] - base[1];
+    const d = clamp(Math.hypot(dx, dy), 0.05, L1 + L2 - 0.001);
+    const off = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+    const a0 = Math.atan2(dy, dx);
+    const e1 = [base[0] + L1 * Math.cos(a0 + off), base[1] + L1 * Math.sin(a0 + off)];
+    const elbow = e1; // targets are always left of the base, so this keeps the elbow up
+    const spacing = a * 0.3;
+    const boxes = [];
+    for (let n = -3; n <= 0; n++) {
+      if (n === 0 && p >= 0.4) continue;
+      const bx = pick[0] + (p - 0.4) * spacing + n * spacing;
+      if (bx > -0.1) boxes.push(bx);
+    }
+    const carried = p >= 0.4 && p < 0.8;
+    const bw = 0.07, bh = 0.12, belt = 0.7;
+    const placed = p >= 0.8 ? 1 - (p - 0.8) / 0.2 : 0;
+    const box = (x, y, cx, top) => (inRect(x, y, cx - bw, top, cx + bw, top + bh) ? (rectEdge(x, y, cx - bw, top, cx + bw, top + bh, 0.013) ? 1 : 0.38) : -1);
+    return (x, y) => {
+      let k = 0;
+      if (x < a * 0.5 && (Math.abs(y - belt) < 0.007 || Math.abs(y - belt - 0.07) < 0.007)) k = 0.7;
+      if (x < a * 0.5 && Math.abs(y - belt - 0.035) < 0.014 && frac(x * 14 - t * 1.2) < 0.3) k = 0.5;
+      for (const bx of boxes) { const b = box(x, y, bx, belt - bh); if (b >= 0) k = b; }
+      if (carried) { const b = box(x, y, tgt[0], tgt[1] + 0.02); if (b >= 0) k = b; }
+      if (placed > 0) { const b = box(x, y, drop[0], drop[1] + 0.02); if (b >= 0) k = Math.max(k, b * placed); }
+      if (inRect(x, y, base[0] - 0.08, base[1] - 0.02, base[0] + 0.08, 1)) k = 0.55;
+      const arm = Math.min(seg(x, y, base[0], base[1], elbow[0], elbow[1]), seg(x, y, elbow[0], elbow[1], tgt[0], tgt[1]));
+      if (arm < 0.02) k = 1;
+      if (Math.hypot(x - elbow[0], y - elbow[1]) < 0.035) k = 1;
+      if (Math.hypot(x - elbow[0], y - elbow[1]) < 0.015) k = 0;
+      const grip = carried ? bw + 0.012 : bw + 0.04;
+      if (Math.abs(y - tgt[1] - 0.045) < 0.045 && (Math.abs(x - tgt[0] - grip) < 0.011 || Math.abs(x - tgt[0] + grip) < 0.011)) k = 1;
+      if (Math.abs(y - tgt[1]) < 0.011 && Math.abs(x - tgt[0]) < grip) k = 1;
+      return k;
+    };
   },
 };
 
@@ -99,21 +228,20 @@ const X = [
   { id: "tokens", label: "TOKENS / S" },
 ];
 const Y = [
-  { id: "jets", label: "AUTONOMOUS JETS" },
-  { id: "vehicles", label: "VEHICLES" },
-  { id: "defence", label: "DEFENCE" },
+  { id: "defence", label: "AUTONOMOUS DEFENCE" },
+  { id: "vehicles", label: "AUTONOMOUS VEHICLES" },
   { id: "trading", label: "ALGORITHMIC TRADING" },
-  { id: "robots", label: "ROBOTS" },
+  { id: "industrial", label: "INDUSTRIAL AUTOMATION" },
 ];
 
-const PITCH = 7; // css px between dots
+const PITCH = 3; // css px per pixel cell
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((b) => (b + 0.5) / 16);
 
-function DotField({ id }) {
+function PixelScene({ id }) {
   const canvas = useRef(null);
   useEffect(() => {
     const el = canvas.current;
     const ctx = el.getContext("2d");
-    const field = FIELDS[id];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     const start = performance.now();
@@ -123,17 +251,19 @@ function DotField({ id }) {
       if (el.width !== Math.round(w * dpr)) { el.width = Math.round(w * dpr); el.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const t = reduce ? 1.2 : (now - start) / 1000;
       const cols = Math.floor(w / PITCH), rows = Math.floor(h / PITCH);
-      const ox = (w - (cols - 1) * PITCH) / 2, oy = (h - (rows - 1) * PITCH) / 2;
+      const a = cols / rows;
+      const field = SCENES[id](reduce ? 2 : (now - start) / 1000 + 0.6, a);
+      const size = PITCH - 0.9;
+      const ox = (w - cols * PITCH) / 2, oy = (h - rows * PITCH) / 2;
+      ctx.fillStyle = "#f2f1ec";
       for (let j = 0; j < rows; j++) {
+        const y = (j + 0.5) / rows;
         for (let i = 0; i < cols; i++) {
-          const k = Math.max(0, Math.min(1, field(i / (cols - 1), j / (rows - 1), t)));
-          ctx.globalAlpha = 0.14 + 0.86 * k;
-          ctx.beginPath();
-          ctx.arc(ox + i * PITCH, oy + j * PITCH, 0.7 + 1.5 * k, 0, Math.PI * 2);
-          ctx.fillStyle = "#f2f1ec";
-          ctx.fill();
+          const k = field(((i + 0.5) / cols) * a, y);
+          const on = k > BAYER[(j & 3) * 4 + (i & 3)];
+          ctx.globalAlpha = on ? 0.45 + 0.55 * Math.min(1, k) : 0.07;
+          ctx.fillRect(ox + i * PITCH, oy + j * PITCH, size, size);
         }
       }
       if (!reduce) frame = requestAnimationFrame(draw);
@@ -151,7 +281,7 @@ function Slot({ letter, items, label }) {
   const start = () => {
     if (timer.current) return;
     setIndex(0);
-    timer.current = setInterval(() => setIndex((i) => ((i ?? -1) + 1) % items.length), 2600);
+    timer.current = setInterval(() => setIndex((i) => ((i ?? -1) + 1) % items.length), 3400);
   };
   useEffect(() => () => clearInterval(timer.current), []);
   const item = index === null ? null : items[index];
@@ -168,7 +298,7 @@ function Slot({ letter, items, label }) {
     >
       {item ? (
         <span key={item.id} className="xy-frame">
-          <DotField id={item.id} />
+          <PixelScene id={item.id} />
           <span className="xy-label">{item.label}</span>
         </span>
       ) : (
