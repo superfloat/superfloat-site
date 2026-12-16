@@ -91,26 +91,86 @@ const SCENES = {
       return on ? (head - x < 0.12 && reveal < 1 ? 1 : 0.62) : 0;
     };
   },
-  // Radar sweep with contacts, and a lock closing on one of them.
+  // Chase camera low behind a jet's tail at speed: the fin fills the left, the fuselage runs to the nose
+  // at upper right, both afterburners fire at the camera, and wingmen pull contrails across the sky.
   defence: (t, a) => {
-    const cx = a / 2, cy = 0.5, R = 0.44, phi = t * 2.1;
-    const contacts = [[0.2, -0.17], [-0.24, 0.12], [0.08, 0.27], [-0.1, -0.31]];
-    const lock = frac(t / 3.6);
-    const half = lerp(0.14, 0.045, ease(lock / 0.6));
+    const sx = a / 1.82; // the scene is drawn for a 1.82:1 display; stretch x to fit others
+    const shake = [0.004 * Math.sin(t * 53), 0.004 * Math.sin(t * 41 + 1)];
+    const J = (pts) => pts.map(([px, py]) => [px * sx + shake[0], py + shake[1]]);
+    const polyHit = (x, y, pts) => {
+      let inside = false, edge = 9;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const [xi, yi] = pts[i], [xj, yj] = pts[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+        edge = Math.min(edge, seg(x, y, xi, yi, xj, yj));
+      }
+      return inside ? edge : -1;
+    };
+    const wing = J([[0.5, 0.6], [1.0, 0.62], [1.82, 0.86], [1.82, 1], [0.55, 1]]);
+    const body = J([[0.04, 0.55], [0.55, 0.42], [1.05, 0.36], [1.24, 0.38], [1.3, 0.43], [1.14, 0.5], [0.7, 0.7], [0.42, 1], [0, 1], [0, 0.62]]);
+    const spine = J([[0.4, 0.47], [1.1, 0.37]]);
+    const canopy = J([[1.04, 0.37], [1.18, 0.355], [1.26, 0.39], [1.12, 0.41]]);
+    const fin = J([[0.03, 0.06], [0.2, 0.0], [0.45, 0.52], [0.36, 0.6], [0.1, 0.62]]);
+    const finPanel = J([[0.08, 0.14], [0.19, 0.1], [0.28, 0.32], [0.13, 0.36]]);
+    const nozzles = [[0.27 * sx, 0.69, 0.075], [0.47 * sx, 0.82, 0.08]].map(([x, y, r]) => [x + shake[0], y + shake[1], r]);
+    const flick = 0.85 + 0.15 * Math.sin(t * 47) * Math.sin(t * 29);
+    const vx = 1.55 * sx, vy = 0.22; // heading
+    const mates = [
+      { x: 1.22 * sx + 0.03 * Math.sin(t * 0.8), y: 0.13 + 0.02 * Math.sin(t * 1.1), s: 0.07, bank: 0.4 },
+      { x: 1.55 * sx + 0.02 * Math.sin(t * 0.9 + 2), y: 0.3 + 0.02 * Math.sin(t * 0.7), s: 0.09, bank: -0.3 },
+      { x: 1.12 * sx + 0.025 * Math.sin(t * 1.2 + 1), y: 0.22 + 0.015 * Math.sin(t), s: 0.055, bank: 0.1 },
+    ];
     return (x, y) => {
-      const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
       let k = 0;
-      const [lx, ly] = contacts[0];
-      if (brackets(dx, dy, lx, ly, half, half, half * 0.45, 0.008)) k = lock > 0.6 && frac(t * 4) < 0.5 ? 1 : 0.85;
-      if (r > R + 0.01) return k;
-      const ang = Math.atan2(dy, dx);
-      const behind = ((phi - ang) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      k = Math.max(k, Math.exp(-behind * 1.5) * 0.65);
-      k = Math.max(k, g(r - R, 0.006), g(r - R * 0.66, 0.005) * 0.45, g(r - R * 0.33, 0.005) * 0.45);
-      if ((Math.abs(dx) < 0.004 || Math.abs(dy) < 0.004) && frac(r * 30) < 0.5) k = Math.max(k, 0.35);
-      for (const [px, py] of contacts) {
-        const since = ((phi - Math.atan2(py, px)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        k = Math.max(k, g(Math.hypot(dx - px, dy - py), 0.022) * (0.25 + 0.75 * Math.exp(-since * 0.7)));
+      // clouds sweeping past, low in the frame
+      const cx = x * 2.4 + t * 2.2, cy = y * 2.4 - t * 0.9;
+      const n = Math.sin(cx) * Math.sin(cy * 1.3 + Math.sin(cx * 0.7)) + 0.6 * Math.sin(cx * 2.3 + cy * 1.7);
+      if (n > 0.95) k = 0.16 + 0.2 * clamp(n - 0.95);
+      // speed streaks out of the heading
+      const dx = x - vx, dy = y - vy, r = Math.hypot(dx, dy);
+      const ang = (Math.atan2(dy, dx) / 6.2832 + 1) % 1, bin = Math.floor(ang * 110);
+      if (r > 0.12 && Math.abs(ang - (bin + 0.5) / 110) * 6.2832 * r < 0.0045 && hash(bin) > 0.45) {
+        const head = frac(t * (0.9 + hash(bin + 3)) + hash(bin + 9)) * 1.8;
+        if (r < head && r > head - 0.3) k = Math.max(k, 0.6 * (1 - (head - r) / 0.3));
+      }
+      // wingmen and contrails
+      for (const m of mates) {
+        const cb = Math.cos(m.bank), sb = Math.sin(m.bank);
+        const lx = ((x - m.x) * cb + (y - m.y) * sb) / m.s, ly = (-(x - m.x) * sb + (y - m.y) * cb) / m.s;
+        const delta = ly > -0.5 && ly < 0.35 && Math.abs(lx) < 0.12 + (ly + 0.5) * 1.1;
+        const tails = ly > 0.15 && ly < 0.5 && Math.abs(Math.abs(lx) - 0.28) < 0.1;
+        if (delta || tails) k = Math.max(k, delta && ly > 0.25 ? 1 : 0.8);
+        for (const side of [-0.18, 0.18]) if (Math.hypot(lx - side, ly - 0.38) < 0.1) k = 1;
+        if (ly > 0.5 && ly < 14) {
+          const curve = lx - 0.015 * (ly - 0.5) ** 2 * Math.sign(m.bank || 1);
+          if (Math.abs(Math.abs(curve) - 0.3) < 0.05 + ly * 0.004) k = Math.max(k, 0.55 * (1 - ly / 14));
+        }
+      }
+      // our jet
+      const hw = polyHit(x, y, wing);
+      if (hw >= 0) k = hw < 0.012 ? 1 : frac((x - y * 0.4) * 9) < 0.05 ? 0.5 : 0.24;
+      const hb = polyHit(x, y, body);
+      if (hb >= 0) k = hb < 0.012 ? 1 : seg(x, y, ...spine[0], ...spine[1]) < 0.006 ? 0.9 : 0.16 + 0.12 * (1 - y);
+      const hc = polyHit(x, y, canopy);
+      if (hc >= 0) k = hc < 0.01 ? 1 : 0.75;
+      const hf = polyHit(x, y, fin);
+      if (hf >= 0) k = hf < 0.013 ? 1 : polyHit(x, y, finPanel) >= 0 ? 0.5 : 0.32;
+      // nozzles and plumes toward the lower left
+      for (const [nx, ny, nr] of nozzles) {
+        const d = Math.hypot(x - nx, y - ny);
+        if (d < nr) k = d > nr * 0.82 ? 1 : d < nr * 0.62 * flick ? 1 : 0.3;
+        const ux = -0.45, uy = 0.89; // plume direction
+        const along = (x - nx) * ux + (y - ny) * uy, across = Math.abs((x - nx) * uy - (y - ny) * ux);
+        if (along > nr * 0.2 && along < 0.62) {
+          const w = nr * 0.85 + along * 0.32;
+          const ragged = w * (0.85 + 0.15 * Math.sin(along * 70 - t * 50 + nx * 40));
+          if (across < ragged) {
+            const fade = 1 - along / 0.62;
+            const core = across < w * 0.42 && along < 0.42 * flick;
+            const diamond = 0.5 + 0.5 * Math.cos(along * 42 - t * 38);
+            k = core ? 1 : Math.max(k === 1 ? 0.3 : k, clamp(fade * (diamond > 0.55 ? 1.1 : 0.5)));
+          }
+        }
       }
       return k;
     };
