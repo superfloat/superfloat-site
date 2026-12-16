@@ -51,13 +51,31 @@
   .banner { margin:0 0 16px; padding:10px 12px; background:#f4f2ec; border-left:2px solid #111; font-size:13px; }
   .ph { color:#a3a097; }
   .sig { margin-top:26px; border-top:1px solid var(--line); padding-top:12px; }
+  .drop { display:flex; align-items:center; gap:12px; margin-top:8px; }
+  .drop img { max-height:44px; max-width:160px; background:#fff; padding:4px; border:1px solid var(--line); }
+  .linkbtn { padding:0; border:0; background:none; color:var(--ink); text-decoration:underline; text-underline-offset:3px; font-size:13px; font-weight:400; }
+  .linkbtn:hover { opacity:.7; }
+  input[type=file] { font-size:13px; margin-top:6px; max-width:100%; }
+  #pad { display:block; width:100%; height:140px; margin-top:6px; background:#fff; border:1px solid var(--line); touch-action:none; cursor:crosshair; }
+  .padbar { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); margin-top:4px; }
+  .letterhead { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--line); }
+  .letterhead img { max-height:56px; max-width:220px; object-fit:contain; }
+  .letterhead span { font-size:13px; color:var(--mute); text-align:right; }
+  .sigimg { display:block; max-height:64px; max-width:260px; margin:4px 0 2px; }
   @page { size:A4; margin:18mm 16mm; }
   @media print {
     body { background:#fff; font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif; }
     header, .intro, form, .noprint { display:none !important; }
     .wrap { display:block; padding:0; max-width:none; }
     .paper { border:0; padding:0; position:static; }
-    .banner { border:1px solid #999; background:none; }
+    .banner { border:1px solid #999; background:none; margin-bottom:10px; padding:6px 8px; }
+    body { font-size:12.5px; line-height:1.45; }
+    .paper h3 { margin:12px 0 4px; }
+    .paper p, .paper .kv { margin-bottom:5px; }
+    .letterhead { padding-bottom:8px; margin-bottom:12px; }
+    .letterhead img { max-height:44px; }
+    .sig { margin-top:14px; padding-top:8px; }
+    .sigimg { max-height:48px; }
   }
 </style>
 </head>
@@ -127,7 +145,17 @@
   </fieldset>
 
   <fieldset>
-    <legend>5. Signature</legend>
+    <legend>5. Letterhead and signature (optional)</legend>
+    <label for="logo">Your company logo <span class="opt">(PNG, JPEG or WebP, up to 2 MB; it stays in your browser)</span></label>
+    <input type="file" id="logo" accept="image/png,image/jpeg,image/webp">
+    <div class="drop" id="logoPrev" hidden><img id="logoImg" alt="Your logo"><button type="button" class="linkbtn" id="logoClear">Remove</button></div>
+    <label for="pad">Draw your signature <span class="opt">(mouse, trackpad or finger)</span></label>
+    <canvas id="pad" aria-label="Signature pad"></canvas>
+    <div class="padbar"><span>Sign inside the box</span><button type="button" class="linkbtn" id="padClear">Clear</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>6. Confirmation</legend>
     <div class="check"><input type="checkbox" id="auth" required><label for="auth" style="margin:0">I am authorised to sign this letter for the company named above, and I understand it does not oblige either side to buy, sell or pay anything.</label></div>
   </fieldset>
 
@@ -147,6 +175,7 @@
   var $ = function(id){ return document.getElementById(id); };
   var paper = $('paper');
   var ids = ['company','country','signer','title','email','app','workload','speed','power','other','timing','volume','ask'];
+  var logoURL = '', sigURL = '';
   var req = ['company','signer','title','email','app','workload','speed','power','timing','volume'];
 
   function val(id){ return ($(id).value || '').trim(); }
@@ -216,6 +245,13 @@
   function render(){
     paper.textContent='';
     var c = val('company');
+    if (logoURL) {
+      var lh = el('div',null,'letterhead');
+      var li = document.createElement('img'); li.src = logoURL; li.alt = (c || 'Company') + ' logo';
+      lh.appendChild(li);
+      lh.appendChild(el('span', c + (val('country') ? ', ' + val('country') : '')));
+      paper.appendChild(lh);
+    }
     paper.appendChild(el('h2','Letter of Intent (non-binding)'));
     var meta = el('div',null,'meta');
     meta.appendChild(document.createTextNode(today() + '. From '));
@@ -258,7 +294,8 @@
     paper.appendChild(el('p', u.length ? 'We agree that SuperFloat may ' + u.join('; ') + '. Nothing else without our written consent.' : 'SuperFloat may not show or quote this letter without our written consent.'));
 
     var sig = el('div',null,'sig');
-    sig.appendChild(el('p','Signed (typed), as an authorised signatory of ' + (c || '[Company]') + ':'));
+    sig.appendChild(el('p',(sigURL ? 'Signed' : 'Signed (typed)') + ', as an authorised signatory of ' + (c || '[Company]') + ':'));
+    if (sigURL) { var si = document.createElement('img'); si.src = sigURL; si.alt = 'Signature'; si.className = 'sigimg'; sig.appendChild(si); }
     var s2 = el('p');
     var strong = el('strong', val('signer') || '[Name]'); s2.appendChild(strong);
     s2.appendChild(document.createTextNode(', ' + (val('title') || '[Title]')));
@@ -289,7 +326,7 @@
   $('mail').addEventListener('click', function(){
     if(!guard()) return;
     var subj = 'Letter of intent: ' + val('company');
-    var body = asText() + '\n\n(If you also attach the PDF, that is the signed copy.)';
+    var body = asText() + '\n\n(If you also attach the PDF, that is the signed copy' + (logoURL || sigURL ? ', with our logo and signature' : '') + '.)';
     location.href = 'mailto:alosh@superfloat.si?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
   });
   $('copy').addEventListener('click', function(){
@@ -298,6 +335,37 @@
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ $('msg').style.color='#1b6e3c'; $('msg').textContent='Copied.'; setTimeout(function(){ $('msg').textContent=''; $('msg').style.color=''; },1800); }); }
     else { $('msg').textContent='Your browser blocked copying. Use Download as PDF instead.'; }
   });
+  // Logo: read locally, never uploaded.
+  $('logo').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { $('msg').textContent = 'Use a PNG, JPEG or WebP logo.'; this.value = ''; return; }
+    if (f.size > 2 * 1024 * 1024) { $('msg').textContent = 'That logo is over 2 MB. Try a smaller file.'; this.value = ''; return; }
+    var r = new FileReader();
+    r.onload = function(){ logoURL = r.result; $('logoImg').src = logoURL; $('logoPrev').hidden = false; $('msg').textContent = ''; render(); };
+    r.readAsDataURL(f);
+  });
+  $('logoClear').addEventListener('click', function(){ logoURL = ''; $('logo').value = ''; $('logoPrev').hidden = true; render(); });
+
+  // Signature pad.
+  var pad = $('pad'), ctx = pad.getContext('2d'), drawing = false, inked = false;
+  function sizePad(){
+    var r = pad.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    var keep = inked ? pad.toDataURL() : null;
+    pad.width = Math.round(r.width * d); pad.height = Math.round(r.height * d);
+    ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+    if (keep) { var im = new Image(); im.onload = function(){ ctx.drawImage(im,0,0,r.width,r.height); }; im.src = keep; }
+  }
+  function pt(e){ var r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  pad.addEventListener('pointerdown', function(e){ drawing = true; pad.setPointerCapture(e.pointerId); var q = pt(e); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] + 0.1, q[1]); ctx.stroke(); inked = true; e.preventDefault(); });
+  pad.addEventListener('pointermove', function(e){ if (!drawing) return; var q = pt(e); ctx.lineTo(q[0], q[1]); ctx.stroke(); });
+  function endStroke(){ if (!drawing) return; drawing = false; sigURL = pad.toDataURL('image/png'); render(); }
+  pad.addEventListener('pointerup', endStroke);
+  pad.addEventListener('pointercancel', endStroke);
+  $('padClear').addEventListener('click', function(){ ctx.clearRect(0,0,pad.width,pad.height); inked = false; sigURL = ''; render(); });
+  sizePad();
+  window.addEventListener('resize', sizePad);
+
   render();
 })();
 </script>
