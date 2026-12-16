@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperFloat: Letter of Intent form</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/superfloat-mark.svg">
+<style>
+  :root { --ink:#111; --mute:#6b6a64; --line:#c9c6bd; --bg:#efede8; --acc:#111; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 "Inter Tight","Inter",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:#000; color:#f2f1ec; }
+  header .brand { color:#f2f1ec; text-decoration:none; font-weight:600; letter-spacing:.04em; font-size:15px; }
+  header h1 { margin:0; font-size:12px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:#9a9993; }
+  header p { margin:4px 0 0; color:var(--mute); font-size:13px; }
+  .intro { max-width:1300px; margin:0 auto; padding:56px 40px 8px; }
+  .intro h2 { margin:0; font-size:clamp(34px,4.4vw,60px); line-height:1; font-weight:500; letter-spacing:-.03em; }
+  .intro p { margin:16px 0 0; max-width:680px; color:#3b3a36; font-size:17px; }
+  .wrap { display:grid; grid-template-columns:minmax(320px,460px) 1fr; gap:48px; padding:40px 40px 96px; max-width:1300px; margin:0 auto; }
+  @media (max-width:900px){ .wrap{ grid-template-columns:1fr; gap:32px; padding:24px 20px 64px; } .intro{ padding:40px 20px 0; } header{ padding:18px 20px; } }
+  form { align-self:start; }
+  fieldset { border:0; border-top:1px solid var(--line); padding:16px 0 0; margin:0 0 22px; min-width:0; }
+  legend { float:left; width:100%; font:500 11px/1 "JetBrains Mono",ui-monospace,Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); padding:0; margin-bottom:8px; }
+  label { display:block; font-size:13px; margin:12px 0 2px; color:#3b3a36; }
+  label .opt { color:var(--mute); }
+  input[type=text], input[type=email], textarea, select { width:100%; padding:8px 0; border:0; border-bottom:1px solid #8f8c84; border-radius:0; font:inherit; color:var(--ink); background:transparent; }
+  input:focus, textarea:focus, select:focus { outline:none; border-bottom-color:var(--ink); }
+  textarea { min-height:56px; resize:vertical; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .check { display:flex; gap:10px; align-items:flex-start; margin:10px 0; font-size:14px; }
+  .check input { margin-top:4px; accent-color:#111; flex:none; }
+  .check label { flex:1; min-width:0; }
+  .wrap > * { min-width:0; }
+  fieldset > :not(legend) { clear:both; }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  button { padding:12px 18px; border-radius:0; border:1px solid var(--acc); background:var(--acc); color:#f2f1ec; font:inherit; font-weight:500; cursor:pointer; }
+  button.sec { background:transparent; color:var(--acc); }
+  button:hover { opacity:.85; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  #msg { font-size:13px; color:#b3261e; margin-top:10px; min-height:18px; }
+  .paper { background:#fff; border:1px solid var(--line); padding:44px 52px; align-self:start; position:sticky; top:24px; }
+  @media (max-width:900px){ .paper{ position:static; padding:28px 22px; } }
+  .paper h2 { font-size:20px; font-weight:600; margin:0 0 4px; letter-spacing:-.01em; }
+  .paper .meta { color:var(--mute); font-size:13px; margin-bottom:16px; }
+  .paper h3 { font:500 11px/1.4 "JetBrains Mono",ui-monospace,Menlo,monospace; text-transform:uppercase; letter-spacing:.08em; margin:20px 0 6px; }
+  .paper p { margin:0 0 8px; }
+  .paper .kv { margin:0 0 8px; padding-left:0; list-style:none; }
+  .paper .kv li { margin:2px 0; }
+  .paper .k { color:var(--mute); }
+  .banner { margin:0 0 16px; padding:10px 12px; background:#f4f2ec; border-left:2px solid #111; font-size:13px; }
+  .ph { color:#a3a097; }
+  .sig { margin-top:26px; border-top:1px solid var(--line); padding-top:12px; }
+  @page { size:A4; margin:18mm 16mm; }
+  @media print {
+    body { background:#fff; font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif; }
+    header, .intro, form, .noprint { display:none !important; }
+    .wrap { display:block; padding:0; max-width:none; }
+    .paper { border:0; padding:0; position:static; }
+    .banner { border:1px solid #999; background:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">SUPERFLOAT</a>
+  <h1>Letter of intent</h1>
+</header>
+<div class="intro">
+  <h2>Letter of intent</h2>
+  <p>Fill in the form and the letter builds beside it. Download it as a PDF, email it to us, or copy the text. Nothing is sent from this page.</p>
+</div>
+
+<div class="wrap">
+<form id="f" autocomplete="off" novalidate>
+  <fieldset>
+    <legend>1. Your company</legend>
+    <label>Company name <input type="text" id="company" required></label>
+    <label>Country <span class="opt">(optional)</span> <input type="text" id="country"></label>
+    <div class="row">
+      <label>Your name <input type="text" id="signer" required></label>
+      <label>Your title <input type="text" id="title" required></label>
+    </div>
+    <label>Your email <input type="email" id="email" required></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Your application</legend>
+    <label>What the product does, in one or two sentences <textarea id="app" required></textarea></label>
+    <label>Model or workload you would run <span class="opt">(name, input size, for example "YOLO11n at 640 x 360")</span> <textarea id="workload" required></textarea></label>
+    <div class="row">
+      <label>Speed target <span class="opt">(for example 20 fps)</span> <input type="text" id="speed" required></label>
+      <label>Power budget <span class="opt">(for example under 5 W)</span> <input type="text" id="power" required></label>
+    </div>
+    <label>Other requirements <span class="opt">(thermal, size, interface, temperature range; optional)</span> <textarea id="other"></textarea></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. What you intend to do</legend>
+    <p style="font-size:13px;margin:0 0 4px;color:var(--mute)">If the chip meets the targets above, we intend to:</p>
+    <div class="check"><input type="checkbox" id="i1" checked><label for="i1" style="margin:0">evaluate the SuperFloat test chip or a development board on our workload</label></div>
+    <div class="check"><input type="checkbox" id="i2"><label for="i2" style="margin:0">run a pilot of the chip in our product</label></div>
+    <div class="check"><input type="checkbox" id="i3"><label for="i3" style="margin:0">consider the chip for design-in on our next hardware generation</label></div>
+    <label>When could you start evaluating? <select id="timing" required>
+      <option value="">Choose</option>
+      <option>In the first half of 2027</option>
+      <option>In the second half of 2027</option>
+      <option>In 2028</option>
+      <option>Not yet known</option>
+    </select></label>
+    <label>Indicative volume per year if design-in succeeds <span class="opt">(an estimate, not a commitment)</span> <select id="volume" required>
+      <option value="">Choose</option>
+      <option>Fewer than 1,000 units</option>
+      <option>1,000 to 10,000 units</option>
+      <option>10,000 to 100,000 units</option>
+      <option>More than 100,000 units</option>
+      <option>Not yet known</option>
+    </select></label>
+    <label>What would help us most from SuperFloat <span class="opt">(optional)</span> <textarea id="ask" placeholder="for example a simulated latency and power study of our model"></textarea></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>4. How SuperFloat may use this letter</legend>
+    <div class="check"><input type="checkbox" id="u1" checked><label for="u1" style="margin:0">Show this letter, in confidence, to its investors and advisers.</label></div>
+    <div class="check"><input type="checkbox" id="u2"><label for="u2" style="margin:0">Name our company, publicly, as an early evaluator of the chip.</label></div>
+    <div class="check"><input type="checkbox" id="u3"><label for="u3" style="margin:0">Use our logo alongside that name.</label></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>5. Signature</legend>
+    <div class="check"><input type="checkbox" id="auth" required><label for="auth" style="margin:0">I am authorised to sign this letter for the company named above, and I understand it does not oblige either side to buy, sell or pay anything.</label></div>
+  </fieldset>
+
+  <div class="btns">
+    <button type="button" id="pdf">Download as PDF</button>
+    <button type="button" id="mail" class="sec">Email it to SuperFloat</button>
+    <button type="button" id="copy" class="sec">Copy text</button>
+  </div>
+  <div id="msg" role="alert"></div>
+</form>
+
+<article class="paper" id="paper" aria-live="polite"></article>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var paper = $('paper');
+  var ids = ['company','country','signer','title','email','app','workload','speed','power','other','timing','volume','ask'];
+  var req = ['company','signer','title','email','app','workload','speed','power','timing','volume'];
+
+  function val(id){ return ($(id).value || '').trim(); }
+  function today(){ return new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); }
+  function ph(t){ var s=document.createElement('span'); s.className='ph'; s.textContent=t; return s; }
+  function el(tag, text, cls){ var e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+  function line(label, v, placeholder){
+    var li=el('li'); li.appendChild(el('span',label+': ','k'));
+    if(v) li.appendChild(document.createTextNode(v)); else li.appendChild(ph(placeholder));
+    return li;
+  }
+
+  function intents(){
+    var out=[];
+    if($('i1').checked) out.push('evaluate the SuperFloat test chip or a development board on our workload');
+    if($('i2').checked) out.push('run a pilot of the chip in our product');
+    if($('i3').checked) out.push('consider the chip for design-in on our next hardware generation');
+    return out;
+  }
+  function uses(){
+    var out=[];
+    if($('u1').checked) out.push('show this letter, in confidence, to its investors and advisers');
+    if($('u2').checked) out.push('name our company publicly as an early evaluator of the chip');
+    if($('u3').checked) out.push('use our logo alongside that name');
+    return out;
+  }
+
+  // Plain-text version, used for copy and email. Mirrors the rendered letter.
+  function asText(){
+    var c = val('company') || '[Company]';
+    var L = [];
+    L.push('LETTER OF INTENT (NON-BINDING)');
+    L.push(today());
+    L.push('From: ' + c + (val('country') ? ', ' + val('country') : ''));
+    L.push('To: SuperFloat, attention Alosh Denny, Founder & CEO (alosh@superfloat.si)');
+    L.push('');
+    L.push('1. Purpose');
+    L.push(c + ' has been in discussion with SuperFloat about its AI inference chips. This letter records our interest. The chip is pre-silicon: SuperFloat plans a first test chip for the first half of 2027, and every figure it has given us is a simulated or modelled estimate.');
+    L.push('');
+    L.push('2. Our application and targets');
+    L.push('Product: ' + (val('app') || '[ ]'));
+    L.push('Workload: ' + (val('workload') || '[ ]'));
+    L.push('Speed target: ' + (val('speed') || '[ ]'));
+    L.push('Power budget: ' + (val('power') || '[ ]'));
+    if (val('other')) L.push('Other requirements: ' + val('other'));
+    L.push('');
+    L.push('3. Our intent');
+    var it = intents();
+    L.push('If the chip meets the targets in section 2, we intend to ' + (it.length ? it.join('; ') : '[choose at least one]') + '.');
+    L.push('Earliest start: ' + (val('timing') || '[ ]') + '.');
+    L.push('Indicative volume per year if design-in succeeds: ' + (val('volume') || '[ ]') + ' (an estimate, not a commitment).');
+    if (val('ask')) L.push('What would help us most from SuperFloat: ' + val('ask'));
+    L.push('');
+    L.push('4. This letter is not binding');
+    L.push('This letter states interest only. It does not oblige either party to buy, sell, develop, pay, supply or keep talking, and it fixes no price, specification or date. Either party may end the discussions at any time. Anything confidential we share is covered only by a separate written agreement, if one is signed.');
+    L.push('');
+    L.push('5. Use of this letter');
+    var u = uses();
+    L.push(u.length ? 'We agree that SuperFloat may ' + u.join('; ') + '. Nothing else without our written consent.' : 'SuperFloat may not show or quote this letter without our written consent.');
+    L.push('');
+    L.push('Signed (typed), as an authorised signatory of ' + c + ':');
+    L.push((val('signer') || '[Name]') + ', ' + (val('title') || '[Title]'));
+    L.push((val('email') || '[Email]') + ', ' + today());
+    return L.join('\n');
+  }
+
+  function render(){
+    paper.textContent='';
+    var c = val('company');
+    paper.appendChild(el('h2','Letter of Intent (non-binding)'));
+    var meta = el('div',null,'meta');
+    meta.appendChild(document.createTextNode(today() + '. From '));
+    if (c) meta.appendChild(document.createTextNode(c + (val('country') ? ', ' + val('country') : ''))); else meta.appendChild(ph('[your company]'));
+    meta.appendChild(document.createTextNode('. To SuperFloat, attention Alosh Denny, Founder & CEO.'));
+    paper.appendChild(meta);
+    paper.appendChild(el('div','This letter states interest only. It does not commit either side to buy, sell or pay anything.','banner'));
+
+    paper.appendChild(el('h3','1. Purpose'));
+    var p1 = el('p');
+    p1.appendChild(c ? document.createTextNode(c) : ph('[Company]'));
+    p1.appendChild(document.createTextNode(' has been in discussion with SuperFloat about its AI inference chips. This letter records our interest. The chip is pre-silicon: SuperFloat plans a first test chip for the first half of 2027, and every figure it has given us is a simulated or modelled estimate.'));
+    paper.appendChild(p1);
+
+    paper.appendChild(el('h3','2. Our application and targets'));
+    var ul = el('ul',null,'kv');
+    ul.appendChild(line('Product', val('app'), '[what the product does]'));
+    ul.appendChild(line('Workload', val('workload'), '[model and input size]'));
+    ul.appendChild(line('Speed target', val('speed'), '[for example 20 fps]'));
+    ul.appendChild(line('Power budget', val('power'), '[for example under 5 W]'));
+    if (val('other')) ul.appendChild(line('Other requirements', val('other')));
+    paper.appendChild(ul);
+
+    paper.appendChild(el('h3','3. Our intent'));
+    var it = intents();
+    var p3 = el('p','If the chip meets the targets in section 2, we intend to ' + (it.length ? it.join('; ') : '[choose at least one]') + '.');
+    paper.appendChild(p3);
+    var ul3 = el('ul',null,'kv');
+    ul3.appendChild(line('Earliest start', val('timing'), '[choose]'));
+    ul3.appendChild(line('Indicative volume per year if design-in succeeds', val('volume'), '[choose]'));
+    paper.appendChild(ul3);
+    paper.appendChild(el('p','The volume is an estimate, not a commitment.'));
+    if (val('ask')) paper.appendChild(el('p','What would help us most from SuperFloat: ' + val('ask')));
+
+    paper.appendChild(el('h3','4. This letter is not binding'));
+    paper.appendChild(el('p','This letter states interest only. It does not oblige either party to buy, sell, develop, pay, supply or keep talking, and it fixes no price, specification or date. Either party may end the discussions at any time. Anything confidential we share is covered only by a separate written agreement, if one is signed.'));
+
+    paper.appendChild(el('h3','5. Use of this letter'));
+    var u = uses();
+    paper.appendChild(el('p', u.length ? 'We agree that SuperFloat may ' + u.join('; ') + '. Nothing else without our written consent.' : 'SuperFloat may not show or quote this letter without our written consent.'));
+
+    var sig = el('div',null,'sig');
+    sig.appendChild(el('p','Signed (typed), as an authorised signatory of ' + (c || '[Company]') + ':'));
+    var s2 = el('p');
+    var strong = el('strong', val('signer') || '[Name]'); s2.appendChild(strong);
+    s2.appendChild(document.createTextNode(', ' + (val('title') || '[Title]')));
+    sig.appendChild(s2);
+    sig.appendChild(el('p',(val('email') || '[Email]') + ', ' + today()));
+    paper.appendChild(sig);
+  }
+
+  function check(){
+    var missing = [];
+    req.forEach(function(id){ if(!val(id)) missing.push(id); });
+    if(!intents().length) missing.push('intent');
+    if(!$('auth').checked) missing.push('auth');
+    var em = val('email');
+    if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) missing.push('email');
+    return missing;
+  }
+  var labels = {company:'company name',signer:'your name',title:'your title',email:'a valid email',app:'what the product does',workload:'the workload',speed:'the speed target',power:'the power budget',timing:'the start date',volume:'the volume',intent:'at least one intent',auth:'the authorisation box'};
+  function guard(){
+    var m = check(), msg = $('msg');
+    if(m.length){ msg.textContent = 'Still needed: ' + m.map(function(k){return labels[k]||k;}).join(', ') + '.'; return false; }
+    msg.textContent=''; return true;
+  }
+
+  $('f').addEventListener('input', render);
+  $('f').addEventListener('change', render);
+  $('pdf').addEventListener('click', function(){ if(guard()){ document.title = 'SuperFloat letter of intent, ' + val('company'); window.print(); } });
+  $('mail').addEventListener('click', function(){
+    if(!guard()) return;
+    var subj = 'Letter of intent: ' + val('company');
+    var body = asText() + '\n\n(If you also attach the PDF, that is the signed copy.)';
+    location.href = 'mailto:alosh@superfloat.si?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  });
+  $('copy').addEventListener('click', function(){
+    if(!guard()) return;
+    var t = asText();
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ $('msg').style.color='#1b6e3c'; $('msg').textContent='Copied.'; setTimeout(function(){ $('msg').textContent=''; $('msg').style.color=''; },1800); }); }
+    else { $('msg').textContent='Your browser blocked copying. Use Download as PDF instead.'; }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
