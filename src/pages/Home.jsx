@@ -6,20 +6,28 @@ import macro14 from "../assets/home/macro-2nm.webp";
 import units from "../assets/home/units-2nm.webp";
 import arrayStrip from "../assets/home/strip-array.webp";
 import "./Home.css";
+import SolvingXY from "../components/SolvingXY";
 import "./Home2.css";
 
-// The Atreides family, from "Superfloat for Investors" and the readiness plans (December 2026).
-const CHIPS = [
-  { name: "Atreides 130", tagline: "First silicon, taped out", meta: "130 NM · TAPED OUT 7 DEC 2026", image: die130, alt: "Layout of the Atreides 130 nm die", size: "is-large" },
-  { name: "Atreides 14", tagline: "The matrix unit at 14 nm", meta: "14 NM MPW · TARGET H1 2027", image: macro14, alt: "Layout of a 128 by 128 matrix unit" },
-  { name: "Production die", tagline: "128 matrix units, one die", meta: "819 MM² · PROJECTED", image: units, alt: "Sixteen routed matrix units" },
-  { name: "Atreides 2 nm", tagline: "The next node", meta: "NEXT NODE · TO FOLLOW", image: arrayStrip, alt: "Systolic array routing at 130 nm", size: "is-wide" },
+// Three classes of Atreides chip, by where they run. Budgets are the deck's ("Superfloat for Investors",
+// December 2026); only the D-class die has projected figures so far.
+const CLASSES = [
+  { letter: "E", name: "E-class", domain: "EDGE", for: "On board vehicles, drones and defence systems.", rows: [["Runs", "Inference within each sensor frame, with no link back"], ["Budget", "< 10 ms in a vehicle, < 1 ms in defence"], ["Markets", "Autonomous vehicles, drones, seekers and swarms"], ["Status", "In definition"]] },
+  { letter: "M", name: "M-class", domain: "MIDDLE · INDUSTRIAL AUTOMATION", for: "In robots, machines and factory lines.", rows: [["Runs", "Control loops that close every cycle"], ["Budget", "Inside each control cycle"], ["Markets", "Industrial automation, robots, surgical robots"], ["Status", "In definition"]] },
+  { letter: "D", name: "D-class", domain: "DATACENTRE", for: "In racks, next to the market and the model.", rows: [["Die", "819 mm², 128 matrix units of 128 × 128"], ["Compute", "4.19 dense 16-bit PFLOPS at 1 GHz"], ["Memory", "1.38 GB SRAM, four HBM3E stacks, 4.92 TB/s"], ["Status", "Projected. Production from 2028"]] },
+];
+
+// The silicon every class is built on, so far.
+const SILICON = [
+  { name: "Atreides 130", meta: "130 NM · TAPED OUT 7 DEC 2026", image: die130, alt: "Layout of the Atreides 130 nm die" },
+  { name: "Atreides 14", meta: "14 NM MPW · TARGET H1 2027", image: macro14, alt: "Layout of a 128 by 128 matrix unit" },
+  { name: "Atreides 2 nm", meta: "NEXT NODE · TO FOLLOW", image: arrayStrip, alt: "Systolic array routing at 130 nm" },
 ];
 
 const LINEUP = [
   { chip: "Atreides 130", node: "SkyWater 130 nm", compute: "4 tiles, 256 MACs at 50 MHz. SF16, FP16 and BF16 from one design", memory: "On-tile scratchpads", status: "Taped out 7 Dec 2026. Parts back May 2027" },
   { chip: "Atreides 14", node: "14 nm MPW, about 10 mm²", compute: "One 128 × 128 SF16 matrix unit", memory: "12 MB SRAM", status: "Target H1 2027" },
-  { chip: "Production die", node: "819 mm²", compute: "128 matrix units, 4.19 dense 16-bit PFLOPS at 1 GHz", memory: "1.38 GB SRAM, four HBM3E stacks, 4.92 TB/s", status: "Projected. Production from 2028" },
+  { chip: "D-class die", node: "819 mm²", compute: "128 matrix units, 4.19 dense 16-bit PFLOPS at 1 GHz", memory: "1.38 GB SRAM, four HBM3E stacks, 4.92 TB/s", status: "Projected. Production from 2028" },
   { chip: "Atreides 2 nm", node: "2 nm", compute: "The production die on the next node", memory: "To be set", status: "Plan, to follow" },
 ];
 
@@ -58,21 +66,33 @@ export default function Home() {
         <div className="an-hero">
           <img src={heroDie} alt="" className="an-hero__image" fetchPriority="high" />
           <div className="an-hero__copy">
-            <h1 id="hero-title">© Superfloat<br />AI inference chips<br />for decisions that<br />can&apos;t wait</h1>
+            <h1 id="hero-title" className="an-hero__name">© Superfloat</h1>
+            <p className="an-hero__line">AI inference chips<br />for decisions that<br />can&apos;t wait</p>
             <Mark />
           </div>
         </div>
       </section>
 
+      <section className="an-wrap an-xy" aria-label="What we solve, and for whom">
+        <SolvingXY />
+      </section>
+
       <section id="chips" className="an-wrap an-section">
-        <div className="an-rule"><span>Chips</span><span className="an-muted">Atreides family</span></div>
-        <div className="an-tiles">
-          {CHIPS.map((chip) => (
-            <a key={chip.name} href="#lineup" className={`an-tile ${chip.size || ""}`}>
-              <img src={chip.image} alt={chip.alt} loading="lazy" />
-              <span className="an-tile__meta">{chip.meta}</span>
-              <span className="an-tile__name"><strong>{chip.name}</strong><span>{chip.tagline}</span></span>
-            </a>
+        <div className="an-rule"><span>Chips</span><span className="an-muted">Three classes, one matrix unit</span></div>
+        <div className="an-classes">
+          {CLASSES.map((c) => (
+            <article key={c.name} className="an-class">
+              <span className="an-class__letter" aria-hidden="true">{c.letter}</span>
+              <div className="an-class__top"><span>{c.domain}</span><span>ATREIDES</span></div>
+              <h3>{c.name}</h3>
+              <p className="an-class__for">{c.for}</p>
+              <dl>{c.rows.map(([k, v]) => <div key={k}><dt>{k.toUpperCase()}</dt><dd>{v}</dd></div>)}</dl>
+            </article>
+          ))}
+        </div>
+        <div className="an-silicon" aria-label="Silicon so far">
+          {SILICON.map((chip) => (
+            <a key={chip.name} href="#lineup"><img src={chip.image} alt={chip.alt} loading="lazy" /><div><strong>{chip.name}</strong><span>{chip.meta}</span></div></a>
           ))}
         </div>
       </section>
