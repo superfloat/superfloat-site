@@ -78,12 +78,12 @@ export default function Home() {
       </section>
 
       <section id="chips" className="an-wrap an-section">
-        <div className="an-rule"><span>Chips</span><span className="an-muted">Three classes, one matrix unit</span></div>
+        <div className="an-rule"><span>Chips</span></div>
         <div className="an-classes">
           {CLASSES.map((c) => (
             <article key={c.name} className="an-class">
               <span className="an-class__letter" aria-hidden="true">{c.letter}</span>
-              <div className="an-class__top"><span>{c.domain}</span><span>ATREIDES</span></div>
+              <div className="an-class__top"><span>{c.domain}</span></div>
               <h3>{c.name}</h3>
               <p className="an-class__for">{c.for}</p>
               <dl>{c.rows.map(([k, v]) => <div key={k}><dt>{k.toUpperCase()}</dt><dd>{v}</dd></div>)}</dl>
@@ -126,11 +126,9 @@ export default function Home() {
       </section>
 
       <section id="format" className="an-light">
-        <div className="an-wrap an-split">
-          <div>
-            <div className="an-label">The format</div>
-            <div className="an-huge">0.51×</div>
-          </div>
+        <div className="an-wrap an-split an-split--labelled">
+          <div className="an-label">The format</div>
+          <div className="an-huge">0.51×</div>
           <div>
             <h2>The energy of FP8 per multiply-add.</h2>
             <p>Superfloat drops the exponent and spends every bit on value. Our 8-bit unit uses 108 fJ per multiply-add against FP8&apos;s 214 fJ, and 0.48× MXFP8&apos;s, in a unit 42% smaller. Same process, same clock, same data.</p>
@@ -140,7 +138,7 @@ export default function Home() {
       </section>
 
       <section id="stack" className="an-wrap an-section an-section--tall">
-        <div className="an-rule"><span>Software</span><span className="an-muted">PyTorch to silicon</span></div>
+        <div className="an-rule"><span>Software</span></div>
         <h2 className="an-statement">One stack. Every layer is ours.</h2>
         <div className="an-stack">
           {STACK.map((s) => <div key={s.title}><h3>{s.title}</h3><p>{s.detail}</p></div>)}
@@ -168,11 +166,9 @@ export default function Home() {
       </section>
 
       <section id="seed" className="an-seed">
-        <div className="an-wrap an-split">
-          <div>
-            <div className="an-label">Seed · December 2026</div>
-            <h2 className="an-seed__title">$5M to first<br />14 nm silicon</h2>
-          </div>
+        <div className="an-wrap an-split an-split--labelled">
+          <div className="an-label">Seed · December 2026</div>
+          <h2 className="an-seed__title">$5M to first<br />14 nm silicon</h2>
           <div>
             <p>At a $25M pre-money valuation. We paid for our first three test chips ourselves, about $20K. The seed takes Atreides to measured 14 nm silicon, with a respin reserve.</p>
             <Link to="/investors" className="an-outline">For investors <span aria-hidden="true">↗</span></Link>
