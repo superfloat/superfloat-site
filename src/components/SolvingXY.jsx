@@ -337,27 +337,37 @@ function PixelScene({ id }) {
   return <canvas ref={canvas} className="xy-canvas" aria-hidden="true" />;
 }
 
+// Hovering (or focusing, or tapping) a letter plays its own sequence once, through every scene, and it
+// keeps playing after the pointer leaves; then the letter comes back. x and y play independently.
+const SCENE_MS = 3400;
+
 function Slot({ letter, items, label }) {
   const [index, setIndex] = useState(null);
   const timer = useRef(null);
-  const stop = () => { clearInterval(timer.current); timer.current = null; setIndex(null); };
-  const start = () => {
-    if (timer.current) return;
-    setIndex(0);
-    timer.current = setInterval(() => setIndex((i) => ((i ?? -1) + 1) % items.length), 3400);
+  const step = useRef(0);
+  const finish = () => { clearTimeout(timer.current); timer.current = null; setIndex(null); };
+  const advance = () => {
+    step.current += 1;
+    if (step.current >= items.length) return finish();
+    setIndex(step.current);
+    timer.current = setTimeout(advance, SCENE_MS);
   };
-  useEffect(() => () => clearInterval(timer.current), []);
+  const play = () => {
+    if (timer.current) return; // already playing: let it run
+    step.current = 0;
+    setIndex(0);
+    timer.current = setTimeout(advance, SCENE_MS);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
   const item = index === null ? null : items[index];
   return (
     <button
       type="button"
       className={`xy-slot ${item ? "is-on" : ""}`}
       aria-label={`${label}: ${items.map((i) => i.label.toLowerCase()).join(", ")}`}
-      onMouseEnter={start}
-      onMouseLeave={stop}
-      onFocus={start}
-      onBlur={stop}
-      onClick={() => (timer.current ? stop() : start())}
+      onMouseEnter={play}
+      onFocus={play}
+      onClick={play}
     >
       {item ? (
         <span key={item.id} className="xy-frame">
