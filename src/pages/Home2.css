@@ -194,3 +194,7 @@
 .an-home .an-xy .xy-pair > span:first-child { color:#f2f1ec; }
 @media(max-width:760px) { .xy-pair { gap:14px; } .xy-slot { width:200px; } }
 @media(max-width:760px) { .xy-sentence { flex-direction:column; align-items:flex-end; width:max-content; max-width:100%; margin:0 auto; } }
+.xy-slot { width:clamp(240px,27vw,400px); height:clamp(140px,15vw,220px); background:linear-gradient(90deg,#000 .9px,transparent .9px) 0 0/3px 3px,linear-gradient(#000 .9px,transparent .9px) 0 0/3px 3px,#161615; }
+.xy-frame { grid-template-rows:1fr; }
+.xy-label { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); padding:3px 8px; background:#000; white-space:nowrap; }
+@media(max-width:760px) { .xy-slot { width:220px; height:130px; } }
