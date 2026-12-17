@@ -230,5 +230,4 @@ img.an-market__scene { object-fit:cover; opacity:.82; filter:saturate(.85); tran
 .an-class__letter { font-size:200px; }
 .an-home .an-class h3 { font-size:34px; }
 .an-class dl > div { grid-template-columns:84px 1fr; }
-.an-chips__note { margin:14px 0 0; font-family:var(--sf-mono); font-size:11px; letter-spacing:.04em; line-height:1.6; color:#8f8e88; }
 @media(max-width:1280px) and (min-width:1051px) { .an-class { padding:20px; } .an-class__letter { font-size:160px; } .an-home .an-class h3 { font-size:28px; } .an-class dl > div { grid-template-columns:1fr; gap:4px; } }
