@@ -98,7 +98,6 @@ export default function Home() {
             </article>
           ))}
         </div>
-        <p className="an-chips__note">Clocks from post-route runs, latency from our die simulator at batch 1 with 8-bit weights. Measured figures follow first silicon.</p>
         <div className="an-silicon" aria-label="Silicon so far">
           {SILICON.map((chip) => (
             <a key={chip.name} href="#lineup"><img src={chip.image} alt={chip.alt} loading="lazy" /><div><strong>{chip.name}</strong><span>{chip.meta}</span></div></a>
