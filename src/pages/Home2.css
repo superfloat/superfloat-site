@@ -198,3 +198,14 @@
 .xy-frame { grid-template-rows:1fr; }
 .xy-label { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); padding:3px 8px; background:#000; white-space:nowrap; }
 @media(max-width:760px) { .xy-slot { width:220px; height:130px; } }
+
+/* Markets: four sectors, a one-liner each and the small print under it */
+.an-markets { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.an-market { min-height:340px; padding:32px; border:1px solid #1f1f1f; transition:background .4s,border-color .4s; }
+.an-market:hover { background:#f2f1ec; border-color:#f2f1ec; }
+.an-market__top { display:flex; justify-content:space-between; gap:16px; font-family:var(--sf-mono); font-size:11px; letter-spacing:.08em; color:#8f8e88; }
+.an-home .an-market .an-market__line { margin:0 0 14px; max-width:560px; font-size:clamp(28px,2.9vw,42px); line-height:1.05; font-weight:400; letter-spacing:-.025em; color:var(--sf-ink); text-wrap:balance; transition:color .4s; }
+.an-home .an-market .an-market__tag { margin:0; font-family:var(--sf-mono); font-size:12px; line-height:1.6; letter-spacing:.02em; color:#8f8e88; transition:color .4s; }
+.an-home .an-market:hover .an-market__line { color:#111; }
+.an-home .an-market:hover .an-market__tag,.an-market:hover .an-market__top { color:#5b5a55; }
+@media(max-width:760px) { .an-markets { grid-template-columns:1fr; } .an-market { min-height:260px; padding:24px; } }

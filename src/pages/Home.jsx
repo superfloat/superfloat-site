@@ -31,10 +31,12 @@ const LINEUP = [
   { chip: "Atreides 2 nm", node: "2 nm", compute: "The production die on the next node", memory: "To be set", status: "Plan, to follow" },
 ];
 
+// One line per sector, then the small print. In the same order as the y scenes.
 const MARKETS = [
-  { domain: "DEFENCE DOMAIN", budget: "< 1 ms", title: "Autonomous defence", detail: "Seekers and swarms recognise, rank and re-plan inside the terminal window, with no link back to base." },
-  { domain: "MARKETS DOMAIN", budget: "< 1 µs", title: "Algorithmic trading", detail: "The shortest path from market data to order wins. Inference has to fit that budget." },
-  { domain: "ROAD DOMAIN", budget: "< 10 ms", title: "Autonomous vehicles", detail: "Perceive, predict and plan within each sensor frame, on board, with no round trip to a data centre." },
+  { domain: "AUTONOMOUS DEFENCE", budget: "< 1 MS", line: "Your pilots are only as quick as their reaction time.", tag: "Sub-millisecond decisions at 85,000 feet and Mach 3." },
+  { domain: "AUTONOMOUS VEHICLES", budget: "< 10 MS", line: "A car is only as safe as its slowest thought.", tag: "At 100 km/h, every millisecond of thinking is 2.8 cm of road." },
+  { domain: "ALGORITHMIC TRADING", budget: "< 1 µS", line: "In markets, second place is a loss.", tag: "Inference inside a microsecond, before the price moves." },
+  { domain: "INDUSTRIAL AUTOMATION", budget: "< 1 MS", line: "A robot is only as steady as its control loop.", tag: "See, decide and move a thousand times a second." },
 ];
 
 const STACK = [
@@ -113,12 +115,11 @@ export default function Home() {
         <div className="an-rule"><span>Markets</span></div>
         <div className="an-markets">
           {MARKETS.map((m) => (
-            <article key={m.title} className="an-market">
-              <span className="an-mono an-muted">{m.domain}</span>
+            <article key={m.domain} className="an-market">
+              <div className="an-market__top"><span>{m.domain}</span><span>{m.budget}</span></div>
               <div>
-                <div className="an-market__budget">{m.budget}</div>
-                <h2>{m.title}</h2>
-                <p>{m.detail}</p>
+                <h2 className="an-market__line">{m.line}</h2>
+                <p className="an-market__tag">{m.tag}</p>
               </div>
             </article>
           ))}
