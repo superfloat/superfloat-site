@@ -209,3 +209,14 @@
 .an-home .an-market:hover .an-market__line { color:#111; }
 .an-home .an-market:hover .an-market__tag,.an-market:hover .an-market__top { color:#5b5a55; }
 @media(max-width:760px) { .an-markets { grid-template-columns:1fr; } .an-market { min-height:260px; padding:24px; } }
+
+/* Market cards carry their scene full bleed, with the copy over a fade at the foot */
+.an-market--scene { position:relative; overflow:hidden; min-height:460px; background:#000; border-color:#1f1f1f; }
+.an-market--scene:hover { background:#000; border-color:#f2f1ec; }
+.an-market__scene { position:absolute; inset:0; width:100%; height:100%; opacity:.78; transition:opacity .5s, transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.an-market--scene:hover .an-market__scene { opacity:1; transform:scale(1.03); }
+.an-market--scene::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 22%,transparent 45%,rgba(0,0,0,.92) 78%); pointer-events:none; }
+.an-market--scene > :not(canvas) { position:relative; z-index:1; }
+.an-home .an-market--scene:hover .an-market__line { color:var(--sf-ink); }
+.an-home .an-market--scene:hover .an-market__tag,.an-market--scene:hover .an-market__top { color:#b5b4ae; }
+@media(max-width:760px) { .an-market--scene { min-height:380px; } }
