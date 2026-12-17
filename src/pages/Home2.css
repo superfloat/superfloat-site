@@ -140,7 +140,7 @@
 @media(prefers-reduced-motion:reduce) { .xy-frame,.xy-frame * { animation:none !important; } }
 
 /* Chip classes: E, M and D, in black and white */
-.an-classes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.an-classes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
 .an-class { position:relative; display:flex; flex-direction:column; min-height:560px; padding:28px; background:#0b0b0b; border:1px solid #1f1f1f; overflow:hidden; transition:background .4s,border-color .4s; }
 .an-class:hover { background:#f2f1ec; border-color:#f2f1ec; }
 .an-class__letter { position:absolute; right:20px; top:44px; font-size:240px; font-weight:600; line-height:1; letter-spacing:-.06em; color:transparent; -webkit-text-stroke:1.5px #3a3a3a; transition:-webkit-text-stroke-color .4s,color .4s; pointer-events:none; }
@@ -170,6 +170,7 @@
 .an-hero::after { content:""; position:absolute; left:0; right:0; height:120px; top:-120px; background:linear-gradient(180deg,transparent,rgba(242,241,236,.06),transparent); animation:an-scan 7s linear infinite; pointer-events:none; }
 @keyframes an-scan { to { top:100%; } }
 
+@media(max-width:1280px) { .an-classes { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:1050px) { .an-classes,.an-silicon { grid-template-columns:1fr; } .an-class { min-height:440px; } }
 @media(max-width:760px) { .xy-sentence { gap:14px; } .an-xy { padding-top:72px; padding-bottom:88px; } .an-class__letter { font-size:180px; top:36px; } }
 @media(prefers-reduced-motion:reduce) { .an-hero::after { animation:none; display:none; } }
@@ -224,3 +225,11 @@ img.an-market__scene { object-fit:cover; opacity:.82; filter:saturate(.85); tran
 .an-market--scene:hover img.an-market__scene { opacity:1; filter:none; transform:scale(1.04); }
 .an-market--scene > :not(img):not(canvas) { position:relative; z-index:1; }
 .an-market--scene .an-market__top { color:#d6d5cf; }
+
+/* Four chip cards: smaller letter and title so four fit across */
+.an-class { padding:24px; }
+.an-class__letter { font-size:200px; }
+.an-home .an-class h3 { font-size:34px; }
+.an-class dl > div { grid-template-columns:84px 1fr; }
+.an-chips__note { margin:14px 0 0; font-family:var(--sf-mono); font-size:11px; letter-spacing:.04em; line-height:1.6; color:#8f8e88; }
+@media(max-width:1280px) and (min-width:1051px) { .an-classes { grid-template-rows:auto minmax(200px,1fr) auto auto auto auto auto auto auto minmax(200px,1fr) auto auto auto auto auto auto; row-gap:0; } .an-class:nth-child(n+3) { margin-top:12px; } }

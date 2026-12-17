@@ -13,9 +13,9 @@ import "./Pages.css";
 const ROUNDS = [
   { when: "JUL 2024 TO DEC 2026", title: "Bootstrapped", amount: "≈ $20K", detail: "Paid by the founders: $15K for the tape-out of the first three test chips, $5K for cloud compute and team." },
   { when: "DECEMBER 2026", title: "Seed", amount: "$5M", now: true, detail: "At a $25M pre-money valuation. 14 nm MPW silicon with a respin reserve, design-service NRE, packaging, bring-up and the core team." },
-  { when: "H1 2027", title: "14 nm MPW chip", amount: "TARGET", detail: "The SF16 matrix unit, SRAM and clock on a 14 nm multi-project wafer." },
+  { when: "H1 2027", title: "Atreides on 14 nm", amount: "TARGET", detail: "Atreides, the E-class edge chip, on a 14 nm multi-project wafer." },
   { when: "H2 2027", title: "Bring-up", amount: "TARGET", detail: "First silicon measured, for defence and trading pilots." },
-  { when: "2028 ONWARDS", title: "Production", amount: "PLAN", detail: "The production die for defence, trading and vehicle customers, with 2 nm to follow." },
+  { when: "2028 ONWARDS", title: "Production", amount: "PLAN", detail: "Aurora on 14 nm, then Caelides and Thalassides on 2 nm, for defence, trading, vehicle and factory customers." },
 ];
 
 const TEAM = [

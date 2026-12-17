@@ -27,7 +27,7 @@ const sf8Energy2nm = {
 <li><strong>One multiply-add unit.</strong> A whole chip also spends energy on memory and data movement, which this comparison does not cover.</li>
 </ul>
 <h2>What comes next?</h2>
-<p>The first three Atreides test chips taped out on 7 December 2026, with parts back in May 2027. A 14 nm multi-project wafer chip, carrying the SF16 matrix unit, SRAM and clock, is targeted for 2027, and it will put these comparisons on measured silicon. The <a href="/blogs/atreides-accelerator">Atreides note</a> covers the chip.</p>
+<p>The first three Atreides test chips taped out on 7 December 2026, with parts back in May 2027. The 14 nm Atreides chip is targeted on a multi-project wafer in 2027, and it will put these comparisons on measured silicon. The <a href="/blogs/atreides-accelerator">Atreides note</a> covers the chip.</p>
 `,
 };
 

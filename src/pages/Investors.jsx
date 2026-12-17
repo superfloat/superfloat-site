@@ -16,9 +16,9 @@ const SHARED = [
 // The seed and the roadmap after it, from "Superfloat for Investors" (December 2026).
 const ROUNDS = [
   { when: "DECEMBER 2026", title: "Seed", label: "RAISING", amount: "$5M", now: true, detail: "At a $25M pre-money valuation, $30M post-money: 14 nm MPW silicon $3.2M, design-service NRE $1.2M, packaging and bring-up $300K, team and engineering $300K." },
-  { when: "H1 2027", title: "14 nm MPW chip", label: "TARGET", detail: "The SF16 matrix unit, SRAM and clock, taped out on a 14 nm multi-project wafer." },
+  { when: "H1 2027", title: "Atreides on 14 nm", label: "TARGET", detail: "Atreides, the E-class edge chip, taped out on a 14 nm multi-project wafer." },
   { when: "H2 2027", title: "Bring-up", label: "TARGET", detail: "Dies back and measured against the models: first silicon for defence and trading pilots." },
-  { when: "2028 ONWARDS", title: "Production", label: "PLAN", detail: "The production die for defence, trading and vehicle customers, with 2 nm to follow." },
+  { when: "2028 ONWARDS", title: "Production", label: "PLAN", detail: "Aurora on 14 nm, then Caelides and Thalassides on 2 nm, for defence, trading, vehicle and factory customers." },
 ];
 
 const STEPS = [
