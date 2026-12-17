@@ -300,25 +300,35 @@ const Y = [
 const PITCH = 3; // css px per pixel cell
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((b) => (b + 0.5) / 16);
 
-function PixelScene({ id }) {
+// One scene on a canvas. `pitch` is the pixel cell size in css px; `fps` caps the frame rate. Drawing pauses
+// while the canvas is off screen.
+export function PixelScene({ id, pitch = PITCH, fps = 60, className = "xy-canvas" }) {
   const canvas = useRef(null);
   useEffect(() => {
     const el = canvas.current;
     const ctx = el.getContext("2d");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let frame = 0;
+    let frame = 0, visible = true, last = 0;
     const start = performance.now();
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !reduce) { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); }
+    });
+    io.observe(el);
     const draw = (now) => {
+      if (!visible) return;
+      if (!reduce && now - last < 1000 / fps - 2) { frame = requestAnimationFrame(draw); return; }
+      last = now;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = el.clientWidth, h = el.clientHeight;
       if (el.width !== Math.round(w * dpr)) { el.width = Math.round(w * dpr); el.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const cols = Math.floor(w / PITCH), rows = Math.floor(h / PITCH);
+      const cols = Math.floor(w / pitch), rows = Math.floor(h / pitch);
       const a = cols / rows;
       const field = SCENES[id](reduce ? 2 : (now - start) / 1000 + 0.6, a);
-      const size = PITCH - 0.9;
-      const ox = (w - cols * PITCH) / 2, oy = (h - rows * PITCH) / 2;
+      const size = pitch - 0.9;
+      const ox = (w - cols * pitch) / 2, oy = (h - rows * pitch) / 2;
       ctx.fillStyle = "#f2f1ec";
       for (let j = 0; j < rows; j++) {
         const y = (j + 0.5) / rows;
@@ -326,15 +336,15 @@ function PixelScene({ id }) {
           const k = field(((i + 0.5) / cols) * a, y);
           const on = k > BAYER[(j & 3) * 4 + (i & 3)];
           ctx.globalAlpha = on ? 0.45 + 0.55 * Math.min(1, k) : 0.07;
-          ctx.fillRect(ox + i * PITCH, oy + j * PITCH, size, size);
+          ctx.fillRect(ox + i * pitch, oy + j * pitch, size, size);
         }
       }
       if (!reduce) frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
-  return <canvas ref={canvas} className="xy-canvas" aria-hidden="true" />;
+    return () => { cancelAnimationFrame(frame); io.disconnect(); };
+  }, [id, pitch, fps]);
+  return <canvas ref={canvas} className={className} aria-hidden="true" />;
 }
 
 // Hovering (or focusing, or tapping) a letter plays its own sequence once, through every scene, and it

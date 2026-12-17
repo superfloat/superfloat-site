@@ -6,7 +6,7 @@ import macro14 from "../assets/home/macro-2nm.webp";
 import units from "../assets/home/units-2nm.webp";
 import arrayStrip from "../assets/home/strip-array.webp";
 import "./Home.css";
-import SolvingXY from "../components/SolvingXY";
+import SolvingXY, { PixelScene } from "../components/SolvingXY";
 import "./Home2.css";
 
 // Three classes of Atreides chip, by where they run. Budgets are the deck's ("Superfloat for Investors",
@@ -33,10 +33,10 @@ const LINEUP = [
 
 // One line per sector, then the small print. In the same order as the y scenes.
 const MARKETS = [
-  { domain: "AUTONOMOUS DEFENCE", budget: "< 1 MS", line: "Your pilots are only as quick as their reaction time.", tag: "Sub-millisecond decisions at 85,000 feet and Mach 3." },
-  { domain: "AUTONOMOUS VEHICLES", budget: "< 10 MS", line: "A car is only as safe as its slowest thought.", tag: "At 100 km/h, every millisecond of thinking is 2.8 cm of road." },
-  { domain: "ALGORITHMIC TRADING", budget: "< 1 µS", line: "In markets, second place is a loss.", tag: "Inference inside a microsecond, before the price moves." },
-  { domain: "INDUSTRIAL AUTOMATION", budget: "< 1 MS", line: "A robot is only as steady as its control loop.", tag: "See, decide and move a thousand times a second." },
+  { scene: "defence", domain: "AUTONOMOUS DEFENCE", budget: "< 1 MS", line: "Your pilots are only as quick as their reaction time.", tag: "Sub-millisecond decisions at 85,000 feet and Mach 3." },
+  { scene: "vehicles", domain: "AUTONOMOUS VEHICLES", budget: "< 10 MS", line: "A car is only as safe as its slowest thought.", tag: "At 100 km/h, every millisecond of thinking is 2.8 cm of road." },
+  { scene: "trading", domain: "ALGORITHMIC TRADING", budget: "< 1 µS", line: "In markets, second place is a loss.", tag: "Inference inside a microsecond, before the price moves." },
+  { scene: "industrial", domain: "INDUSTRIAL AUTOMATION", budget: "< 1 MS", line: "A robot is only as steady as its control loop.", tag: "See, decide and move a thousand times a second." },
 ];
 
 const STACK = [
@@ -115,7 +115,8 @@ export default function Home() {
         <div className="an-rule"><span>Markets</span></div>
         <div className="an-markets">
           {MARKETS.map((m) => (
-            <article key={m.domain} className="an-market">
+            <article key={m.domain} className="an-market an-market--scene">
+              <PixelScene id={m.scene} pitch={4.5} fps={24} className="an-market__scene" />
               <div className="an-market__top"><span>{m.domain}</span><span>{m.budget}</span></div>
               <div>
                 <h2 className="an-market__line">{m.line}</h2>
