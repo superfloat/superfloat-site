@@ -34,9 +34,9 @@ const LINEUP = [
 // One line per sector, then the small print. In the same order as the y scenes.
 const MARKETS = [
   { scene: "defence", domain: "AUTONOMOUS DEFENCE", budget: "< 1 MS", line: "Your pilots are only as quick as their reaction time.", tag: "Sub-millisecond decisions at 85,000 feet and Mach 3." },
-  { scene: "vehicles", domain: "AUTONOMOUS VEHICLES", budget: "< 10 MS", line: "A car is only as safe as its slowest thought.", tag: "At 100 km/h, every millisecond of thinking is 2.8 cm of road." },
+  { scene: "vehicles", domain: "AUTONOMOUS VEHICLES", budget: "< 10 MS", line: "Nobody brakes for a loading spinner.", tag: "At 100 km/h, every millisecond of thinking is 2.8 cm of road." },
   { scene: "trading", domain: "ALGORITHMIC TRADING", budget: "< 1 µS", line: "In markets, second place is a loss.", tag: "Inference inside a microsecond, before the price moves." },
-  { scene: "industrial", domain: "INDUSTRIAL AUTOMATION", budget: "< 1 MS", line: "A robot is only as steady as its control loop.", tag: "See, decide and move a thousand times a second." },
+  { scene: "industrial", domain: "INDUSTRIAL AUTOMATION", budget: "< 1 MS", line: "Downtime is the most expensive part on the line.", tag: "See, decide and move a thousand times a second." },
 ];
 
 const STACK = [
