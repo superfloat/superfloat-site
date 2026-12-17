@@ -6,7 +6,13 @@ import macro14 from "../assets/home/macro-2nm.webp";
 import units from "../assets/home/units-2nm.webp";
 import arrayStrip from "../assets/home/strip-array.webp";
 import "./Home.css";
-import SolvingXY, { PixelScene } from "../components/SolvingXY";
+import SolvingXY from "../components/SolvingXY";
+// Market photos, free under the Unsplash License: NASA (SR-71), kimi lee (highway at night),
+// Tötös Ádám (candlestick chart), Simon Kadula (robot line).
+import mDefence from "../assets/markets/defence.webp";
+import mVehicles from "../assets/markets/vehicles.webp";
+import mTrading from "../assets/markets/trading.webp";
+import mIndustrial from "../assets/markets/industrial.webp";
 import "./Home2.css";
 
 // Three classes of Atreides chip, by where they run. Budgets are the deck's ("Superfloat for Investors",
@@ -33,10 +39,10 @@ const LINEUP = [
 
 // One line per sector, then the small print. In the same order as the y scenes.
 const MARKETS = [
-  { scene: "defence", domain: "AUTONOMOUS DEFENCE", budget: "< 1 MS", line: "Your pilots are only as quick as their reaction time.", tag: "Sub-millisecond decisions at 85,000 feet and Mach 3." },
-  { scene: "vehicles", domain: "AUTONOMOUS VEHICLES", budget: "< 10 MS", line: "Nobody brakes for a loading spinner.", tag: "At 100 km/h, every millisecond of thinking is 2.8 cm of road." },
-  { scene: "trading", domain: "ALGORITHMIC TRADING", budget: "< 1 µS", line: "In markets, second place is a loss.", tag: "Inference inside a microsecond, before the price moves." },
-  { scene: "industrial", domain: "INDUSTRIAL AUTOMATION", budget: "< 1 MS", line: "Downtime is the most expensive part on the line.", tag: "See, decide and move a thousand times a second." },
+  { photo: mDefence, alt: "An SR-71 Blackbird above snow-covered mountains", domain: "AUTONOMOUS DEFENCE", budget: "< 1 MS", line: "Your pilots are only as quick as their reaction time.", tag: "Sub-millisecond decisions at 85,000 feet and Mach 3." },
+  { photo: mVehicles, alt: "Light trails on a highway at night", domain: "AUTONOMOUS VEHICLES", budget: "< 10 MS", line: "Nobody brakes for a loading spinner.", tag: "At 100 km/h, every millisecond of thinking is 2.8 cm of road." },
+  { photo: mTrading, alt: "A candlestick price chart on a trading screen", domain: "ALGORITHMIC TRADING", budget: "< 1 µS", line: "In markets, second place is a loss.", tag: "Inference inside a microsecond, before the price moves." },
+  { photo: mIndustrial, alt: "Industrial robot arms along a production line", domain: "INDUSTRIAL AUTOMATION", budget: "< 1 MS", line: "Downtime is the most expensive part on the line.", tag: "See, decide and move a thousand times a second." },
 ];
 
 const STACK = [
@@ -116,7 +122,7 @@ export default function Home() {
         <div className="an-markets">
           {MARKETS.map((m) => (
             <article key={m.domain} className="an-market an-market--scene">
-              <PixelScene id={m.scene} pitch={4.5} fps={24} className="an-market__scene" />
+              <img src={m.photo} alt={m.alt} className="an-market__scene" loading="lazy" />
               <div className="an-market__top"><span>{m.domain}</span><span>{m.budget}</span></div>
               <div>
                 <h2 className="an-market__line">{m.line}</h2>
