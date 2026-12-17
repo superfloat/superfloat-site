@@ -19,7 +19,7 @@ const FAQ = [
   {
     q: "What is the Atreides accelerator?",
     more: "/blogs/atreides-accelerator",
-    a: "Atreides is Superfloat's AI accelerator, designed around the Superfloat formats from the processing element up. Its first three test chips taped out on a 130 nm multi-project shuttle on 7 December 2026, with parts back in May 2027. A 14 nm multi-project wafer chip is targeted for 2027, production dies from 2028, and 2 nm after that.",
+    a: "Atreides is Superfloat's AI accelerator, designed around the Superfloat formats from the processing element up. Its first three test chips taped out on a 130 nm multi-project shuttle on 7 December 2026, with parts back in May 2027. The family has four chips: Atreides (E-class, edge, 14 nm, 10 W), targeted on a 14 nm multi-project wafer in the first half of 2027; Aurora (M-class, industrial automation, 14 nm, 125 W); and Caelides (125 W) and Thalassides (700 W), the D-class datacentre chips on 2 nm, with production from 2028.",
   },
   {
     q: "How do developers program Superfloat?",

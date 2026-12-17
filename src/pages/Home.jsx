@@ -15,26 +15,28 @@ import mTrading from "../assets/markets/trading.webp";
 import mIndustrial from "../assets/markets/industrial.webp";
 import "./Home2.css";
 
-// Three classes of Atreides chip, by where they run. Budgets are the deck's ("Superfloat for Investors",
-// December 2026); only the D-class die has projected figures so far.
-const CLASSES = [
-  { letter: "E", name: "E-class", domain: "EDGE", for: "On board vehicles, drones and defence systems.", rows: [["Runs", "Inference within each sensor frame, with no link back"], ["Budget", "< 10 ms in a vehicle, < 1 ms in defence"], ["Markets", "Autonomous vehicles, drones, seekers and swarms"], ["Status", "In definition"]] },
-  { letter: "M", name: "M-class", domain: "MIDDLE · INDUSTRIAL AUTOMATION", for: "In robots, machines and factory lines.", rows: [["Runs", "Control loops that close every cycle"], ["Budget", "Inside each control cycle"], ["Markets", "Industrial automation, robots, surgical robots"], ["Status", "In definition"]] },
-  { letter: "D", name: "D-class", domain: "DATACENTRE", for: "In racks, next to the market and the model.", rows: [["Die", "819 mm², 128 matrix units of 128 × 128"], ["Compute", "4.19 dense 16-bit PFLOPS at 1 GHz"], ["Memory", "1.38 GB SRAM, four HBM3E stacks, 4.92 TB/s"], ["Status", "Projected. Production from 2028"]] },
+// The four chips, by class. Figures are the spec sheet's (~/Superfloat/specsheet, December 2026):
+// clocks from post-route runs, decode latency from the die simulator. Nothing is measured on silicon yet.
+const CHIPS = [
+  { letter: "E", name: "Atreides", cls: "E-CLASS · EDGE", node: "14 NM", for: "On board vehicles, drones and defence systems.", rows: [["Compute", "2 matrix units, 8,192 MACs at 1,063 MHz"], ["Memory", "768 KiB SRAM, LPDDR5X at 68 GB/s"], ["Peak", "17.4 TOPS dense in a 10 W budget"], ["Decode", "16.5 ms per token, Llama‑3.2‑1B"]] },
+  { letter: "M", name: "Aurora", cls: "M-CLASS · INDUSTRIAL", node: "14 NM", for: "In robots, machines and factory lines.", rows: [["Compute", "9 matrix units, 147,456 MACs at 1,063 MHz"], ["Memory", "27 MiB SRAM, LPDDR5X at 273 GB/s"], ["Peak", "314 TOPS dense in a 125 W budget"], ["Decode", "48.9 ms per token, Llama‑3.1‑8B"]] },
+  { letter: "D", name: "Caelides", cls: "D-CLASS · DATACENTRE", node: "2 NM", for: "Datacentre speed inside a 125 W card.", rows: [["Compute", "9 matrix units, 147,456 MACs at 1,997 MHz"], ["Memory", "27 MiB SRAM, 2 HBM3E stacks at 2.46 TB/s"], ["Peak", "589 TOPS dense in a 125 W budget"], ["Decode", "9.2 ms per token, Llama‑3.1‑8B"]] },
+  { letter: "D", name: "Thalassides", cls: "D-CLASS · DATACENTRE", node: "2 NM", for: "In racks, next to the market and the model.", rows: [["Compute", "128 matrix units, 2,097,152 MACs at 829 MHz"], ["Memory", "384 MiB SRAM, 6 HBM3E stacks at 7.37 TB/s"], ["Peak", "3,477 TOPS dense in a 700 W budget"], ["Decode", "3.7 ms per token, Llama‑3.1‑8B"]] },
 ];
 
-// The silicon every class is built on, so far.
+// The silicon so far, and what comes next.
 const SILICON = [
-  { name: "Atreides 130", meta: "130 NM · TAPED OUT 7 DEC 2026", image: die130, alt: "Layout of the Atreides 130 nm die" },
-  { name: "Atreides 14", meta: "14 NM MPW · TARGET H1 2027", image: macro14, alt: "Layout of a 128 by 128 matrix unit" },
-  { name: "Atreides 2 nm", meta: "NEXT NODE · TO FOLLOW", image: arrayStrip, alt: "Systolic array routing at 130 nm" },
+  { name: "Atreides test chips", meta: "130 NM · TAPED OUT 7 DEC 2026", image: die130, alt: "Layout of the Atreides 130 nm test die" },
+  { name: "Atreides and Aurora", meta: "14 NM · ATREIDES MPW H1 2027", image: macro14, alt: "Layout of a routed matrix unit" },
+  { name: "Caelides and Thalassides", meta: "2 NM · PRODUCTION FROM 2028", image: arrayStrip, alt: "Systolic array routing" },
 ];
 
 const LINEUP = [
-  { chip: "Atreides 130", node: "SkyWater 130 nm", compute: "4 tiles, 256 MACs at 50 MHz. SF16, FP16 and BF16 from one design", memory: "On-tile scratchpads", status: "Taped out 7 Dec 2026. Parts back May 2027" },
-  { chip: "Atreides 14", node: "14 nm MPW, about 10 mm²", compute: "One 128 × 128 SF16 matrix unit", memory: "12 MB SRAM", status: "Target H1 2027" },
-  { chip: "D-class die", node: "819 mm²", compute: "128 matrix units, 4.19 dense 16-bit PFLOPS at 1 GHz", memory: "1.38 GB SRAM, four HBM3E stacks, 4.92 TB/s", status: "Projected. Production from 2028" },
-  { chip: "Atreides 2 nm", node: "2 nm", compute: "The production die on the next node", memory: "To be set", status: "Plan, to follow" },
+  { chip: "Atreides test chips", node: "SkyWater 130 nm", compute: "4 tiles, 256 MACs at 50 MHz. SF16, FP16 and BF16 from one design", memory: "On-tile scratchpads", status: "Taped out 7 Dec 2026. Parts back May 2027" },
+  { chip: "Atreides", node: "14 nm · E-class · 10 W", compute: "2 matrix units, 17.4 TOPS", memory: "768 KiB SRAM, LPDDR5X 68 GB/s", status: "14 nm MPW, target H1 2027" },
+  { chip: "Aurora", node: "14 nm · M-class · 125 W", compute: "9 matrix units, 314 TOPS", memory: "27 MiB SRAM, LPDDR5X 273 GB/s", status: "Routed and simulated" },
+  { chip: "Caelides", node: "2 nm · D-class · 125 W", compute: "9 matrix units, 589 TOPS", memory: "27 MiB SRAM, 2 × HBM3E 2.46 TB/s", status: "Routed and simulated. Production from 2028" },
+  { chip: "Thalassides", node: "2 nm · D-class · 700 W", compute: "128 matrix units, 3,477 TOPS", memory: "384 MiB SRAM, 6 × HBM3E 7.37 TB/s", status: "Routed and simulated. Production from 2028" },
 ];
 
 // One line per sector, then the small print. In the same order as the y scenes.
@@ -88,16 +90,17 @@ export default function Home() {
       <section id="chips" className="an-wrap an-section">
         <div className="an-rule"><span>Chips</span></div>
         <div className="an-classes">
-          {CLASSES.map((c) => (
+          {CHIPS.map((c) => (
             <article key={c.name} className="an-class">
               <span className="an-class__letter" aria-hidden="true">{c.letter}</span>
-              <div className="an-class__top"><span>{c.domain}</span></div>
+              <div className="an-class__top"><span>{c.cls}</span><span>{c.node}</span></div>
               <h3>{c.name}</h3>
               <p className="an-class__for">{c.for}</p>
               <dl>{c.rows.map(([k, v]) => <div key={k}><dt>{k.toUpperCase()}</dt><dd>{v}</dd></div>)}</dl>
             </article>
           ))}
         </div>
+        <p className="an-chips__note">Clocks from post-route runs, latency from our die simulator at batch 1 with 8-bit weights. Measured figures follow first silicon.</p>
         <div className="an-silicon" aria-label="Silicon so far">
           {SILICON.map((chip) => (
             <a key={chip.name} href="#lineup"><img src={chip.image} alt={chip.alt} loading="lazy" /><div><strong>{chip.name}</strong><span>{chip.meta}</span></div></a>
@@ -107,7 +110,7 @@ export default function Home() {
 
       <section id="lineup" className="an-wrap an-section">
         <div className="an-rule"><span>The lineup</span></div>
-        <div className="an-table" role="table" aria-label="The Atreides lineup">
+        <div className="an-table" role="table" aria-label="The Superfloat chip lineup">
           <div className="an-table__row an-table__head" role="row">{["Chip", "Node", "Compute", "Memory", "Status"].map((h) => <span key={h} role="columnheader">{h}</span>)}</div>
           {LINEUP.map((row) => (
             <div key={row.chip} className="an-table__row" role="row">

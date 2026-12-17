@@ -61,7 +61,7 @@ const organization = {
   url: `${SITE}/`,
   logo: { "@type": "ImageObject", url: `${SITE}/logo512.png`, width: 512, height: 512 },
   image: OG_IMAGE,
-  description: "Superfloat is an AI hardware company that designs number formats for AI (SF4 to SF16) and the Atreides accelerator chips that compute in them.",
+  description: "Superfloat is an AI hardware company that designs number formats for AI (SF4 to SF16) and the chips that compute in them: Atreides, Aurora, Caelides and Thalassides.",
   slogan: "The infrastructure datatype for ultrafast intelligence at scale",
   foundingDate: "2024",
   founder: { "@id": FOUNDER },
