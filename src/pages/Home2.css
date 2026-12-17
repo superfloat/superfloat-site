@@ -29,7 +29,7 @@
 .an-tile__name span { font-size:14px; color:#c9c8c2; }
 
 .an-table { display:grid; }
-.an-table__row { display:grid; grid-template-columns:1.1fr 1fr 1.6fr 1.4fr 1.2fr; gap:24px; padding:22px 0; border-top:1px solid var(--sf-line); font-size:15px; line-height:1.45; align-items:baseline; }
+.an-table__row { display:grid; grid-template-columns:1.1fr 1fr 1.4fr 1.6fr; gap:24px; padding:22px 0; border-top:1px solid var(--sf-line); font-size:15px; line-height:1.45; align-items:baseline; }
 .an-table__row:last-child { border-bottom:1px solid var(--sf-line); }
 .an-table__row strong { font-size:20px; font-weight:500; }
 .an-table__head { padding:0 0 12px; border-top:0; font-family:var(--sf-mono); font-size:11px; letter-spacing:.06em; color:var(--sf-muted); text-transform:uppercase; }
@@ -155,7 +155,7 @@
 .an-class:hover h3,.an-class:hover dd { color:#111 !important; }
 .an-class:hover .an-class__for { color:#3b3a36; }
 .an-class:hover dl,.an-class:hover dl > div { border-color:#c9c6bd; }
-.an-silicon { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.an-silicon { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
 .an-silicon a { position:relative; display:grid; grid-template-columns:140px 1fr; gap:18px; align-items:center; padding:14px; border:1px solid #1f1f1f; color:var(--sf-ink); text-decoration:none; transition:border-color .3s; }
 .an-silicon a:hover { border-color:#f2f1ec; }
 .an-silicon img { width:140px; height:90px; object-fit:cover; filter:grayscale(1) contrast(1.15); transition:filter .4s; }

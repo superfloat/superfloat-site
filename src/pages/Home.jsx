@@ -18,25 +18,23 @@ import "./Home2.css";
 // The four chips, by class. Figures are the spec sheet's (~/Superfloat/specsheet, December 2026):
 // clocks from post-route runs, decode latency from the die simulator. Nothing is measured on silicon yet.
 const CHIPS = [
-  { letter: "E", name: "Atreides", cls: "E-CLASS · EDGE", node: "14 NM", for: "On board vehicles, drones and defence systems.", rows: [["Compute", "2 matrix units, 8,192 MACs at 1,063 MHz"], ["Memory", "768 KiB SRAM, LPDDR5X at 68 GB/s"], ["Peak", "17.4 TOPS dense in a 10 W budget"], ["Decode", "16.5 ms per token, Llama‑3.2‑1B"]] },
-  { letter: "M", name: "Aurora", cls: "M-CLASS · INDUSTRIAL", node: "14 NM", for: "In robots, machines and factory lines.", rows: [["Compute", "9 matrix units, 147,456 MACs at 1,063 MHz"], ["Memory", "27 MiB SRAM, LPDDR5X at 273 GB/s"], ["Peak", "314 TOPS dense in a 125 W budget"], ["Decode", "48.9 ms per token, Llama‑3.1‑8B"]] },
-  { letter: "M", name: "Caelides", cls: "M-CLASS · INDUSTRIAL", node: "2 NM", for: "Aurora's footprint on 2 nm, at nearly twice the clock.", rows: [["Compute", "9 matrix units, 147,456 MACs at 1,997 MHz"], ["Memory", "27 MiB SRAM, 2 HBM3E stacks at 2.46 TB/s"], ["Peak", "589 TOPS dense in a 125 W budget"], ["Decode", "9.2 ms per token, Llama‑3.1‑8B"]] },
-  { letter: "D", name: "Thalassides", cls: "D-CLASS · DATACENTRE", node: "2 NM", for: "In racks, next to the market and the model.", rows: [["Compute", "128 matrix units, 2,097,152 MACs at 829 MHz"], ["Memory", "384 MiB SRAM, 6 HBM3E stacks at 7.37 TB/s"], ["Peak", "3,477 TOPS dense in a 700 W budget"], ["Decode", "3.7 ms per token, Llama‑3.1‑8B"]] },
+  { letter: "E", name: "Atreides", cls: "E-CLASS · EDGE", node: "14 NM", for: "On board vehicles, drones and defence systems.", rows: [["Compute", "2 matrix units, 8,192 MACs at 1,063 MHz"], ["Memory", "768 KiB SRAM, LPDDR5X at 68 GB/s"], ["Peak", "17.4 TFLOPS dense in a 10 W budget"], ["Decode", "16.5 ms per token, Llama‑3.2‑1B"]] },
+  { letter: "M", name: "Aurora", cls: "M-CLASS · INDUSTRIAL", node: "14 NM", for: "In robots, machines and factory lines.", rows: [["Compute", "9 matrix units, 147,456 MACs at 1,063 MHz"], ["Memory", "27 MiB SRAM, LPDDR5X at 273 GB/s"], ["Peak", "314 TFLOPS dense in a 125 W budget"], ["Decode", "48.9 ms per token, Llama‑3.1‑8B"]] },
+  { letter: "M", name: "Caelides", cls: "M-CLASS · INDUSTRIAL", node: "2 NM", for: "Aurora's footprint on 2 nm, at nearly twice the clock.", rows: [["Compute", "9 matrix units, 147,456 MACs at 1,997 MHz"], ["Memory", "27 MiB SRAM, 2 HBM3E stacks at 2.46 TB/s"], ["Peak", "589 TFLOPS dense in a 125 W budget"], ["Decode", "9.2 ms per token, Llama‑3.1‑8B"]] },
+  { letter: "D", name: "Thalassides", cls: "D-CLASS · DATACENTRE", node: "2 NM", for: "In racks, next to the market and the model.", rows: [["Compute", "128 matrix units, 2,097,152 MACs at 829 MHz"], ["Memory", "384 MiB SRAM, 6 HBM6 stacks at 48 TB/s"], ["Peak", "3,477 TFLOPS dense in a 700 W budget"], ["Decode", "3.7 ms per token, Llama‑3.1‑8B"]] },
 ];
 
 // The silicon so far, and what comes next.
 const SILICON = [
-  { name: "Atreides test chips", meta: "130 NM · TAPED OUT 7 DEC 2026", image: die130, alt: "Layout of the Atreides 130 nm test die" },
   { name: "Atreides and Aurora", meta: "14 NM · ATREIDES MPW H1 2027", image: macro14, alt: "Layout of a routed matrix unit" },
   { name: "Caelides and Thalassides", meta: "2 NM · PRODUCTION FROM 2028", image: arrayStrip, alt: "Systolic array routing" },
 ];
 
 const LINEUP = [
-  { chip: "Atreides test chips", node: "SkyWater 130 nm", compute: "4 tiles, 256 MACs at 50 MHz. SF16, FP16 and BF16 from one design", memory: "On-tile scratchpads", status: "Taped out 7 Dec 2026. Parts back May 2027" },
-  { chip: "Atreides", node: "14 nm · E-class · 10 W", compute: "2 matrix units, 17.4 TOPS", memory: "768 KiB SRAM, LPDDR5X 68 GB/s", status: "14 nm MPW, target H1 2027" },
-  { chip: "Aurora", node: "14 nm · M-class · 125 W", compute: "9 matrix units, 314 TOPS", memory: "27 MiB SRAM, LPDDR5X 273 GB/s", status: "Routed and simulated" },
-  { chip: "Caelides", node: "2 nm · M-class · 125 W", compute: "9 matrix units, 589 TOPS", memory: "27 MiB SRAM, 2 × HBM3E 2.46 TB/s", status: "Routed and simulated. Production from 2028" },
-  { chip: "Thalassides", node: "2 nm · D-class · 700 W", compute: "128 matrix units, 3,477 TOPS", memory: "384 MiB SRAM, 6 × HBM3E 7.37 TB/s", status: "Routed and simulated. Production from 2028" },
+  { chip: "Atreides", node: "14 nm · E-class · 10 W", compute: "2 matrix units, 17.4 TFLOPS", memory: "768 KiB SRAM, LPDDR5X 68 GB/s" },
+  { chip: "Aurora", node: "14 nm · M-class · 125 W", compute: "9 matrix units, 314 TFLOPS", memory: "27 MiB SRAM, LPDDR5X 273 GB/s" },
+  { chip: "Caelides", node: "2 nm · M-class · 125 W", compute: "9 matrix units, 589 TFLOPS", memory: "27 MiB SRAM, 2 × HBM3E 2.46 TB/s" },
+  { chip: "Thalassides", node: "2 nm · D-class · 700 W", compute: "128 matrix units, 3,477 TFLOPS", memory: "384 MiB SRAM, 6 × HBM6 48 TB/s" },
 ];
 
 // One line per sector, then the small print. In the same order as the y scenes.
@@ -111,10 +109,10 @@ export default function Home() {
       <section id="lineup" className="an-wrap an-section">
         <div className="an-rule"><span>The lineup</span></div>
         <div className="an-table" role="table" aria-label="The Superfloat chip lineup">
-          <div className="an-table__row an-table__head" role="row">{["Chip", "Node", "Compute", "Memory", "Status"].map((h) => <span key={h} role="columnheader">{h}</span>)}</div>
+          <div className="an-table__row an-table__head" role="row">{["Chip", "Node", "Compute", "Memory"].map((h) => <span key={h} role="columnheader">{h}</span>)}</div>
           {LINEUP.map((row) => (
             <div key={row.chip} className="an-table__row" role="row">
-              <strong role="cell">{row.chip}</strong><span role="cell">{row.node}</span><span role="cell">{row.compute}</span><span role="cell">{row.memory}</span><span role="cell">{row.status}</span>
+              <strong role="cell">{row.chip}</strong><span role="cell">{row.node}</span><span role="cell">{row.compute}</span><span role="cell">{row.memory}</span>
             </div>
           ))}
         </div>
