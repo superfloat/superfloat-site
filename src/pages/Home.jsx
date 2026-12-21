@@ -56,7 +56,15 @@ const formatDate = (iso) => iso.split("-").reverse().join("/");
 const notes = Object.entries(POSTS)
   .map(([slug, post]) => ({ slug, ...post }))
   .sort((a, b) => b.datePublished.localeCompare(a.datePublished) || b.note.localeCompare(a.note, undefined, { numeric: true }));
-const [latest, ...earlier] = notes;
+
+// The paper leads the research section; it links straight to the arXiv PDF.
+const PAPER = {
+  date: "2026-12-17",
+  title: "SuperFloat: A Parameter-Aware Numeric Format for Efficient Deep Learning Inference",
+  description: "A family of number formats with no exponent field, and scale absorption, which folds each layer's quantization scale into the normalization before it. Accuracy holds across convolutional, detection and transformer models, with post-place-and-route results for the exponent-free datapath.",
+  authors: "Alosh Denny, Poojith Devan, Karthik Prakash",
+  pdf: "https://arxiv.org/pdf/2612.29673",
+};
 
 function Mark({ size = 56 }) {
   return (
@@ -158,15 +166,16 @@ export default function Home() {
           <div className="an-research__head"><h2>Research</h2><Link to="/blogs">All notes ↗</Link></div>
           <div className="an-split an-split--top">
             <div>
-              <div className="an-mono">{formatDate(latest.datePublished)}</div>
-              <h3>{latest.title}</h3>
-              <p>{latest.description}</p>
-              <Link to={`/blogs/${latest.slug}`} className="an-underline">Read more ↗</Link>
+              <div className="an-mono">{formatDate(PAPER.date)} · PAPER · ARXIV</div>
+              <h3>{PAPER.title}</h3>
+              <p>{PAPER.description}</p>
+              <p className="an-mono an-research__authors">{PAPER.authors}</p>
+              <a href={PAPER.pdf} className="an-underline" target="_blank" rel="noopener">Read the paper (PDF) ↗</a>
             </div>
             <div className="an-research__image"><img src={units} alt="" loading="lazy" /></div>
           </div>
           <div className="an-research__list">
-            {earlier.slice(0, 3).map((n) => (
+            {notes.slice(0, 3).map((n) => (
               <Link key={n.slug} to={`/blogs/${n.slug}`}><span className="an-mono">{formatDate(n.datePublished)}</span><strong>{n.title}</strong></Link>
             ))}
           </div>
